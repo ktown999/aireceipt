@@ -486,6 +486,7 @@ footer.f .in{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
         <div><h1>Plan</h1><div class="sub" id="planSub">Free: one project, watermarked PDF.</div></div>
         <div class="phr"><span class="chip plan free" id="planChip2">Free</span></div>
       </div>
+      <p class="small muted" id="checkoutNotice" style="margin:0 0 14px;padding:10px 13px;border:1px solid var(--line);border-radius:10px;background:#fff"></p>
       <div class="planbox">
         <div class="pl"><div class="nm">Free</div><div class="amt">$0</div><div class="per">no card, no expiry</div>
           <ul><li>One project</li><li>One policy</li><li>Receipt link with a small footer</li><li>Watermarked A4 PDF</li><li>Clause text for all four levels</li><li>JSON backup</li></ul></div>
@@ -511,14 +512,14 @@ footer.f .in{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
             <button class="btn" id="btnCheckout">Where to buy</button>
           </div>
           <p class="small muted" style="margin:0 0 6px" id="licState">No licence in this browser.</p>
-          <p class="hint">Polar, Gumroad and Payhip each issue a key with the receipt. This static build checks the shape of the key; the provider's record of the purchase is the real one. If a key stops working, write to the address at the bottom and you will get an answer.</p>
+          <p class="hint" id="licHint">A key from a receipt is checked here. If a key stops working, write to the address at the bottom and you will get an answer.</p>
         </div>
       </div>
       <div class="ksec">
         <div class="ksec-h"><h2>Prices, plainly</h2></div>
         <div class="ksec-b">
           <p class="small">Solo is $7 a month, or $5 a month with the launch code <b class="mono">EARLYBIRD</b> while that coupon is running. The standard price is on the page next to it; the code is a discount, not a countdown. Lifetime is $12 once, which is less than two months of Solo, because this build costs us nothing to run and a one-off price suits a tool you open when a project ends. Agency is $19 a month for studios that answer to more than one client's AI rules.</p>
-          <p class="small muted" style="margin:0">Prices are in US dollars. Tax is added at checkout by the provider, which is the merchant of record. If a price changes later, anyone already paying keeps the price they signed up at.</p>
+          <p class="small muted" style="margin:0" id="priceNote">Prices are in US dollars. If a price changes later, anyone already paying keeps the price they signed up at.</p>
         </div>
       </div>
     </section>
@@ -547,6 +548,9 @@ footer.f .in{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
 var $=function(s,r){return (r||document).querySelector(s);};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
 var STORE='ar_state_v1';
+/* ?demo_key=solo|life|agency — a testing switch, never saved and always labelled as a demo.
+   It exists so the paid screens can be looked at without a purchase; it is not a licence. */
+var DEMO=null;
 var PLANS={
   free:{projects:1,policies:1,archive:0,csv:false,templates:false,branding:true,label:'Free'},
   solo:{projects:999,policies:1,archive:10,csv:true,templates:false,branding:false,label:'Solo'},
@@ -617,6 +621,9 @@ function load(){
     });
     state.projects=state.projects.map(normProject);
     state.archive=Array.isArray(o.archive)?o.archive:[];
+    /* A licence written by another build, or by hand, has to pass the checksum of this
+       one; a key that does not is dropped rather than left holding a paid plan open. */
+    if(state.license&&state.license.verified!=='server'&&!keyChecksumOk(state.license.key)) state.license=null;
     if(!state.ui.pol||!state.policies.some(function(p){return p.id===state.ui.pol;})) state.ui.pol=state.policies[0].id;
     if(!state.sel||!state.projects.some(function(p){return p.id===state.sel;})) state.sel=state.projects[0]?state.projects[0].id:'';
     state.projects.forEach(function(p){ if(!p.pid||!state.policies.some(function(x){return x.id===p.pid;})) p.pid=state.policies[0].id; });
@@ -638,6 +645,7 @@ function touch(){var p=sel(); if(p) p.updated=new Date().toISOString();}
 
 /* ---------------- entitlement ---------------- */
 function ent(){
+  if(DEMO) return {plan:DEMO,demo:true};
   var l=state.license;
   if(!l) return {plan:'free'};
   if(l.kind==='life') return {plan:'life'};
@@ -653,9 +661,9 @@ function lim(){return PLANS[ent().plan]||PLANS.free;}
 function setView(v){state.ui.view=v;render();window.scrollTo(0,0);}
 function render(){
   var e=ent(),L=PLANS[e.plan];
-  $('#planChip').textContent=L.label+(e.expired?' (expired)':'');
+  $('#planChip').textContent=L.label+(DEMO?' · demo':'')+(e.expired?' (expired)':'');
   $('#planChip').className='chip plan'+(e.plan==='free'?' free':'');
-  $('#planChip2').textContent=L.label+(e.expired?' (expired)':'');
+  $('#planChip2').textContent=L.label+(DEMO?' · demo':'')+(e.expired?' (expired)':'');
   $('#planChip2').className='chip plan'+(e.plan==='free'?' free':'');
   $('#countChip').textContent=state.projects.length+(L.projects===1?' of 1 project':' projects');
   $('#nProjects').textContent=state.projects.length;
@@ -949,7 +957,17 @@ function renderPlan(){
     ?(e.expired?'Your licence has expired; this browser is back on the free plan.':'Free: one project, one policy, watermarked PDF.')
     :L.label+': unlimited projects, '+L.policies+' polic'+(L.policies===1?'y':'ies')+', no footer on the receipt, clean PDF.';
   var lic=state.license;
-  $('#licState').textContent=lic?('Licence '+lic.key+' · '+(lic.kind==='life'?'lifetime':'expires '+AR.fmtDate(lic.expiresAt))):'No licence in this browser.';
+  $('#licState').textContent=DEMO
+    ?('Demo licence ('+PLANS[DEMO].label+') — a testing switch in the address bar. It is not a purchase and it is not saved; close the tab and it is gone.')
+    :lic?('Licence '+lic.key+' · '+(lic.kind==='life'?'lifetime':'expires '+AR.fmtDate(lic.expiresAt))+' · '+(lic.verified==='server'?'checked with the seller':'checked in this browser'))
+    :'No licence in this browser.';
+  $('#licHint').textContent=LICENSE_VERIFY_URL
+    ?'A key is checked with the seller on this page (POST /api/license). Nothing else is sent, and a key the seller does not know is refused.'
+    :'Polar, Gumroad and Payhip each issue a key with the receipt. This build has no server, so the key is checked in this browser against its own checksum: that stops a typo or an invented string, not somebody who reads the source. The seller\'s record of the purchase is the real one — write to the address at the bottom if a key stops working.';
+  $('#priceNote').textContent=checkoutLive()
+    ?'Prices are in US dollars. Tax is added at checkout by the provider, which is the merchant of record. If a price changes later, anyone already paying keeps the price they signed up at.'
+    :'Prices are in US dollars. No checkout is connected in this build, so nothing on this page can charge a card; tax will be added at checkout by the payment provider once it is connected. If a price changes later, anyone already paying keeps the price they signed up at.';
+  renderCheckoutNotice();
   var rows=[
     ['Projects','1','Unlimited','Unlimited','Unlimited'],
     ['Policies','1','1','1','5'],
@@ -1334,25 +1352,104 @@ function askReset(){
 
 /* ---------------- licence + checkout ---------------- */
 var CHECKOUT={polar:{solo:'',life:'',agency:''},gumroad:{solo:'',life:'',agency:''},payhip:{solo:'',life:'',agency:''}};
-var KEYRE=/^AR-(SOLO|LIFE|AGCY)-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
+
+/* Where a licence key is checked.
+   ''      -> static mode: the checksum below decides, in this browser.
+   a URL   -> server mode: POST {key} and wait for {valid:true,plan,expiresAt}.
+   Point it at the licence endpoint of the optional Worker in ../worker:
+     var LICENSE_VERIFY_URL='https://aireceipt-licence.<subdomain>.workers.dev/api/license';
+   Nothing else in this build ever contacts a server, and with this left empty it
+   makes no request of its own at all. */
+var LICENSE_VERIFY_URL='';
+
+/* The key rule — AR-<TIER>-<BODY>-<SIG>. The same rule is written in worker/src/index.ts
+   (issuing) and qa/mint_test_key.py (the readable reference), and all three must agree. */
+var LIC_ALPHABET='0123456789ABCDEFGHJKMNPQRSTVWXYZ';   /* Crockford base32: no I, L, O, U */
+var LIC_SALT='COREBRIDGE/AI-RECEIPT/v1';
+var LIC_TIERS={SOLO:'solo',LIFE:'life',AGCY:'agency'};
+var KEYRE=/^AR-(SOLO|LIFE|AGCY)-([0-9A-Z]{4})-([0-9A-Z]{4})$/;
+var CRCT=(function(){var t=new Array(256),c,n,k;for(n=0;n<256;n++){c=n;for(k=0;k<8;k++){c=(c&1)?((0xEDB88320^(c>>>1))>>>0):(c>>>1);}t[n]=c>>>0;}return t;})();
+function crc32(str){var s=unescape(encodeURIComponent(str)),c=0xFFFFFFFF;for(var i=0;i<s.length;i++){c=(CRCT[(c^s.charCodeAt(i))&0xFF]^(c>>>8))>>>0;}return (c^0xFFFFFFFF)>>>0;}
+function fnv1a(str){var s=unescape(encodeURIComponent(str)),h=0x811C9DC5;for(var i=0;i<s.length;i++){h=(h^s.charCodeAt(i))>>>0;h=Math.imul(h,0x01000193)>>>0;}return h>>>0;}
+function keySig(tier,body){var m=LIC_SALT+'|'+tier+'|'+body;var h=(crc32(m)^fnv1a(m))>>>0;return [15,10,5,0].map(function(sh){return LIC_ALPHABET[(h>>>sh)&31];}).join('');}
+function keyShape(key){return KEYRE.exec(key||'');}
+function keyChecksumOk(key){var m=keyShape(key);return !!m&&keySig(m[1],m[2])===m[3];}
+
+/* Five wrong keys from this browser buy a one-minute pause. It does not make a static
+   page a vault; it stops a script trying a thousand strings a second. */
+var LIC_FAIL='ar_lic_fail';
+function licFails(){try{return JSON.parse(localStorage.getItem(LIC_FAIL)||'{}')||{};}catch(e){return {};}}
+function licBlocked(){var f=licFails();return (f.n||0)>=5&&(Date.now()-(f.t||0))<60000;}
+function licFail(){var f=licFails();f.n=(f.n||0)+1;f.t=Date.now();try{localStorage.setItem(LIC_FAIL,JSON.stringify(f));}catch(e){}}
+function licClear(){try{localStorage.removeItem(LIC_FAIL);}catch(e){}}
+function activateLicence(key,kind,verified,serverExpiry){
+  var exp=kind==='life'?'':(serverExpiry||new Date(Date.now()+90*864e5).toISOString());
+  state.license={key:key,kind:kind,expiresAt:exp,verified:verified||'checksum',checkedAt:new Date().toISOString()};
+  licClear();closeDialog();render();
+  toast('Licence accepted: '+PLANS[ent().plan].label);
+}
 function askLicence(){
   openDialog('Enter a licence key',
     '<p>Paste the key from your receipt.</p><input id="licBox" type="text" placeholder="AR-SOLO-XXXX-XXXX" autocomplete="off" spellcheck="false">'+
-    '<p class="hint" style="margin-top:8px">Solo and Agency keys run for 90 days from the day they are entered and are renewed with each payment. Lifetime keys do not expire.</p>',
+    '<p class="hint" style="margin-top:8px">Solo and Agency keys run for 90 days from the day they are entered and are renewed with each payment. Lifetime keys do not expire.</p>'+
+    '<p class="hint" id="licMsg" style="margin-top:6px">'+(LICENSE_VERIFY_URL
+      ?'The key is checked with the seller before anything turns on.'
+      :'This build has no server: the key is checked here against its own checksum. That keeps out a typo or a made-up string, not somebody who reads the source. Where the app is connected to the seller\'s licence server, the key is checked there instead.')+'</p>',
     [{label:'Cancel',cls:'ghost',fn:closeDialog},
      {label:'Turn it on',cls:'primary',fn:function(){
-        var key=($('#licBox').value||'').trim().toUpperCase();
-        if(!KEYRE.test(key)){toast('That does not look like a key from a receipt.');return;}
-        var kind=key.split('-')[1]==='LIFE'?'life':(key.split('-')[1]==='AGCY'?'agency':'solo');
-        state.license={key:key,kind:kind,expiresAt:kind==='life'?'':new Date(Date.now()+90*864e5).toISOString()};
-        closeDialog();render();toast('Licence accepted: '+PLANS[ent().plan].label);
+        if(licBlocked()){toast('Too many wrong keys from this browser. Wait a minute, then try again.');return;}
+        var key=($('#licBox').value||'').toUpperCase().replace(/[^A-Z0-9-]/g,'');
+        var m=keyShape(key);
+        if(!m){licFail();toast('That is not the shape of a key from a receipt.');return;}
+        if(!keyChecksumOk(key)){licFail();toast('That key does not check out. One wrong character is enough — copy it again from the receipt.');return;}
+        var kind=LIC_TIERS[m[1]];
+        if(!LICENSE_VERIFY_URL){activateLicence(key,kind,'checksum');return;}
+        var btn=this,msg=$('#licMsg');
+        if(btn) btn.disabled=true;
+        if(msg) msg.textContent='Checking with the seller…';
+        fetch(LICENSE_VERIFY_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:key})})
+          .then(function(r){return r.json().then(function(j){return {ok:r.ok,body:j||{}};},function(){return {ok:false,body:{}};});})
+          .then(function(res){
+            if(btn) btn.disabled=false;
+            var b=res.body||{};
+            if(res.ok&&b.valid){
+              var plan=String(b.plan||'').toLowerCase();
+              activateLicence(key,(plan==='solo'||plan==='life'||plan==='agency')?plan:kind,'server',b.expiresAt);
+            }else{
+              licFail();
+              if(msg) msg.textContent=b.message||'The seller has no record of that key. Nothing was turned on.';
+              toast('The licence server did not accept that key.');
+            }
+          })
+          .catch(function(){
+            if(btn) btn.disabled=false;
+            if(msg) msg.textContent='Could not reach the licence server, so nothing was turned on. Try again when you are online, or write to bridgeco31@gmail.com.';
+            toast('Licence server unreachable — nothing changed.');
+          });
      }}]);
+}
+function checkoutLive(){
+  for(var p in CHECKOUT){
+    if(!Object.prototype.hasOwnProperty.call(CHECKOUT,p)) continue;
+    for(var k in CHECKOUT[p]){
+      if(Object.prototype.hasOwnProperty.call(CHECKOUT[p],k)&&CHECKOUT[p][k]) return true;
+    }
+  }
+  return false;
+}
+function renderCheckoutNotice(){
+  var el=$('#checkoutNotice'); if(!el) return;
+  el.innerHTML=checkoutLive()
+    ?'Checkout is open. <b>Polar</b> is the merchant of record: cards, tax receipts and refunds. <b>Gumroad</b> and <b>Payhip</b> sell the same plans, and a licence key arrives with the receipt.'
+    :'<b>Checkout is not connected yet.</b> Nothing on this page can charge a card, and the buttons below only explain the plans. Payment through Polar, Gumroad or Payhip opens after setup; until then write to <a href="mailto:bridgeco31@gmail.com?subject=AI%20Receipt%20reservation">bridgeco31@gmail.com</a> with the plan you want and you will get a payment link and a licence key.';
 }
 function checkoutBody(){
   return '<ul><li><b>Solo — $7 a month</b> ($5 with the code <b>EARLYBIRD</b> while the coupon runs): unlimited projects, no footer, clean PDF, versions, CSV register.</li>'+
     '<li><b>Lifetime — $12 once</b>: the same, paid once.</li>'+
     '<li><b>Agency — $19 a month</b>: five policies, three stage templates, register grouped by client.</li>'+
-    '<li>7 days to ask for the money back, no reason needed. Polar is the merchant of record; Gumroad and Payhip also sell it.</li></ul>';
+    '<li>7 days to ask for the money back, no reason needed. '+(checkoutLive()
+      ?'Polar is the merchant of record; Gumroad and Payhip also sell it.'
+      :'No payment is connected in this build yet, so nothing here charges anything.')+'</li></ul>';
 }
 function reserveByEmail(){
   location.href='mailto:bridgeco31@gmail.com?subject='+encodeURIComponent('AI Receipt — reservation')+'&body='+encodeURIComponent('Plan: \nName: \n');
@@ -1373,8 +1470,8 @@ function buyDialog(kind){
 function goCheckout(provider,kind){
   var url=(CHECKOUT[provider]||{})[kind];
   if(url){window.open(url,'_blank','noopener');return;}
-  openDialog('Checkout is not connected yet',
-    '<p>The '+AR.esc(provider)+' link has not been pasted into this build. Nothing is charged here.</p>'+
+  openDialog('Checkout is not open yet',
+    '<p>The '+AR.esc(provider)+' checkout is not connected yet. Nothing is charged here.</p>'+
     '<p>Write to <b>bridgeco31@gmail.com</b> with the plan you want and you will get a payment link and a licence key.</p>',
     [{label:'Close',cls:'ghost',fn:closeDialog},{label:'Write to reserve',cls:'violet',fn:reserveByEmail}]);
 }
@@ -1388,6 +1485,8 @@ function boot(){
   var q=location.search;
   if(/[?&]reset=1/.test(q)){try{localStorage.removeItem(STORE);}catch(e){} state=blankState();}
   else load();
+  var dm=q.match(/[?&]demo_key=(solo|life|agency)/);
+  if(dm) DEMO=dm[1];
   if(/[?&]sample=1/.test(q)){ addSample(false); }
   if(!state.projects.length&&state.policies.length) {}
   var m=q.match(/[?&]view=([a-z]+)/);
@@ -1399,7 +1498,15 @@ boot();
 window.ARApp={
   state:function(){return state;},
   version:'1.0',
-  sample:sampleProject
+  sample:sampleProject,
+  licence:{
+    /* Reading and testing the key rule, and pointing the app at a licence endpoint.
+       Set verifyUrl back to '' for the checksum-only mode. */
+    sig:keySig, valid:keyChecksumOk, shape:function(k){return !!keyShape(String(k||'').toUpperCase());},
+    setVerifyUrl:function(u){LICENSE_VERIFY_URL=String(u||'');render();},
+    verifyUrl:function(){return LICENSE_VERIFY_URL;}
+  },
+  checkout:{config:CHECKOUT,live:checkoutLive,render:renderCheckoutNotice}
 };
 })();
 </script>
