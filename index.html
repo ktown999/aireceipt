@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Receipt — a per-project record of where AI was used, and where a person took over</title>
+<meta name="description" content="One page per project: the tools used, the stage each was used at, how much of the work a person did and what a person checked. The client opens it from a link with no account. It also writes the clause, the proposal line and the delivery note.">
+<link rel="canonical" href="https://ktown999.github.io/aireceipt/">
+<meta property="og:site_name" content="AI Receipt">
+<meta property="og:title" content="AI Receipt — say exactly where the AI was used">
+<meta property="og:description" content="A per-project AI use receipt: tools, stages, the share a person did and the review that followed. The client opens a link with no account. Clauses for the contract come with it.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ktown999.github.io/aireceipt/">
+<meta property="og:image" content="https://ktown999.github.io/aireceipt/assets/og-aireceipt.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AI Receipt: a project receipt showing an AI share of 24 percent, the tools used and the statements a person made.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI Receipt — say exactly where the AI was used">
+<meta name="twitter:description" content="Which tools, at which stage, and what a person did afterwards. One page per project, a link the client can open, and the clause that matches. $0, $7 a month or $12 once.">
+<meta name="twitter:image" content="https://ktown999.github.io/aireceipt/assets/og-aireceipt.png">
+<meta name="theme-color" content="#101413">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23101413'/%3E%3Cpath d='M9 10h14v12l-3-2-3 2-3-2-3 2z' fill='%235FD3A6'/%3E%3Cpath d='M12 15h6M12 18h4' stroke='%23101413' stroke-width='1.4'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#101413;--ink-2:#2A322D;--muted:#5C665F;--muted-2:#8A948D;
+  --bg:#F5F6F2;--card:#fff;--line:#DFE4DC;--line-2:#EBEEE7;
+  --accent:#1F5F4B;--accent-2:#17493A;--accent-soft:#E4EFE9;
+  --human:#2A6F55;--ai:#C8A03E;--ai-soft:#FBF2DA;
+  --ok:#1B5E43;--ok-soft:#E4F0E9;--warn:#7A5A0C;--red:#9C3A22;--red-soft:#FBEBE4;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --sh:0 1px 2px rgba(17,23,15,.04),0 10px 28px rgba(17,23,15,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3,h4{margin:0;letter-spacing:-.022em;line-height:1.12}
+p{margin:0 0 14px}
+.wrap{max-width:1150px;margin:0 auto;padding:0 22px}
+.mono{font-family:var(--mono)}
+.small{font-size:13.5px}
+.tiny{font-size:11.5px}
+.muted{color:var(--muted)}
+.center{text-align:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 15px;font-size:14px;font-weight:650;cursor:pointer;transition:.13s;text-decoration:none}
+.btn:hover{border-color:#C9D2C6;background:#FCFDFB;text-decoration:none}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.primary:hover{background:#232C26}
+.btn.violet{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.violet:hover{background:var(--accent-2)}
+.btn.lg{padding:12px 19px;font-size:15px}
+.btn.ghost{background:transparent}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:7px}
+
+nav.top{position:sticky;top:0;z-index:50;background:rgba(245,246,242,.93);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav.top .in{display:flex;align-items:center;gap:18px;height:60px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink)}
+.brand img{width:26px;height:auto;display:block;border-radius:4px}
+.brand .cb{font-size:10.5px;letter-spacing:.15em;color:var(--muted-2);font-weight:600}
+.brand .pn{font-size:15px}
+nav.top .lnk{display:flex;gap:19px;margin-left:auto;font-size:13.5px}
+nav.top .lnk a{color:var(--muted)}
+nav.top .lnk a:hover{color:var(--ink);text-decoration:none}
+nav.top .cta{margin-left:6px}
+
+header.hero{padding:58px 0 38px;position:relative;overflow:hidden}
+header.hero:before{content:"";position:absolute;inset:0;background:
+  radial-gradient(760px 380px at 86% 2%,rgba(31,95,75,.12),transparent 62%),
+  radial-gradient(520px 300px at 2% 80%,rgba(200,160,62,.1),transparent 66%);pointer-events:none}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:38px;align-items:center;position:relative}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:6px 12px}
+.eyebrow .d{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+h1{font-size:clamp(33px,4.2vw,52px);margin:18px 0 16px;letter-spacing:-.035em;text-wrap:balance}
+h1 em{font-style:normal;color:var(--accent);position:relative;white-space:nowrap}
+h1 em:after{content:"";position:absolute;left:0;right:0;bottom:.05em;height:.12em;background:rgba(31,95,75,.16);border-radius:2px}
+.sub{font-size:16.5px;color:var(--muted);max-width:575px}
+.cta-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:21px}
+.micro{display:flex;gap:16px;flex-wrap:wrap;margin-top:16px;font-size:12px;color:var(--muted-2)}
+.micro span{display:flex;align-items:center;gap:6px}
+.micro b{color:var(--ink-2);font-weight:650}
+
+/* hero receipt */
+.mock{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 56px rgba(17,23,15,.13);overflow:hidden;transform:rotate(-.35deg)}
+.mock-h{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line-2);background:#FBFCFA;font-size:11px;color:var(--muted)}
+.mock-h .ey{font-size:9px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.mock-h .sn{font-family:var(--mono);font-size:9.5px;color:var(--muted-2)}
+.mock-b{padding:12px 14px 14px}
+.mt{font-size:16px;font-weight:700;letter-spacing:-.02em}
+.mc{font-size:10.5px;color:var(--muted-2);margin-top:1px}
+.mfig{display:flex;align-items:baseline;gap:8px;margin-top:10px}
+.mfig b{font-size:26px;letter-spacing:-.03em}
+.mfig span{font-size:9.5px;color:var(--muted-2);max-width:140px;line-height:1.25}
+.mbar{display:flex;height:7px;border-radius:4px;overflow:hidden;background:var(--line-2);margin-top:7px}
+.mbar i{display:block;height:100%}
+.mbar .h{background:var(--human)}
+.mbar .a{background:var(--ai)}
+.mtag{display:inline-block;margin-top:12px;font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 8px;background:#F7EBD9;color:#8A5510;border:1px solid #EAD3B0}
+.mrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line-2);font-size:10.5px}
+.mrow:last-of-type{border-bottom:0}
+.mrow .st{width:104px;flex:0 0 104px;color:var(--ink-2);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow .mb{flex:1;display:flex;height:4px;border-radius:2px;overflow:hidden;background:var(--line-2)}
+.mrow .mb i{display:block;height:100%}
+.mrow .pc{width:34px;text-align:right;font-family:var(--mono);font-size:9.5px;color:var(--muted)}
+.mtick{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap}
+.mtick span{font-size:8.5px;border-radius:4px;padding:2px 6px;background:var(--ok-soft);color:var(--ok);font-weight:700}
+.mtick span.off{background:#F1F3EF;color:var(--muted-2)}
+.mfoot{margin-top:10px;padding-top:8px;border-top:1px solid var(--line-2);font-size:9px;color:var(--muted-2);display:flex;justify-content:space-between;gap:8px}
+
+section.band{padding:52px 0}
+section.band.alt{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.band-h{max-width:730px;margin-bottom:28px}
+.band-h h2{font-size:clamp(24px,2.9vw,32px);margin-bottom:11px;text-wrap:balance}
+.band-h p{font-size:15.5px;color:var(--muted);margin:0}
+.kicker{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-2);margin-bottom:9px}
+
+/* policy demo */
+.demo{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:18px;align-items:start}
+.pane{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:var(--sh);overflow:hidden}
+.pane-h{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-bottom:1px solid var(--line-2);background:#FBFCFA;font-size:12px;font-weight:700}
+.pane-h .hint{font-weight:500;color:var(--muted-2);font-size:11px}
+.pane-b{padding:13px}
+.pol{display:flex;gap:9px;align-items:flex-start;padding:9px 10px;border:1px solid var(--line);border-radius:9px;margin-bottom:7px;cursor:pointer;transition:.12s}
+.pol:hover{border-color:#C9D2C6}
+.pol.on{border-color:var(--accent);background:var(--accent-soft)}
+.pol input{margin:3px 0 0}
+.pol .n{font-weight:700;font-size:13px;display:block}
+.pol .d{font-size:11.5px;color:var(--muted);display:block;line-height:1.4;margin-top:1px}
+.clause{border-left:2px solid var(--line);padding-left:12px;margin-bottom:12px}
+.clause .lb{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.clause p{font-size:12.8px;color:var(--ink-2);margin:3px 0 0;line-height:1.55}
+.clause .qs{font-family:var(--mono);font-size:11.5px;background:#FBFCFA;border:1px solid var(--line-2);border-radius:7px;padding:9px 10px;line-height:1.5;overflow-wrap:anywhere;display:block;margin-top:3px}
+.demofoot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.step{background:#fff;border:1px solid var(--line);border-radius:13px;padding:20px}
+.step .n{width:26px;height:26px;border-radius:7px;background:var(--ink);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-bottom:11px}
+.step h3{font-size:15.5px;margin-bottom:6px}
+.step p{font-size:13px;color:var(--muted);margin:0}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px;background:#fff;box-shadow:var(--sh)}
+table.cmp{width:100%;border-collapse:collapse;font-size:12.8px;min-width:820px}
+table.cmp th,table.cmp td{padding:11px 13px;text-align:left;border-bottom:1px solid var(--line-2);vertical-align:top}
+table.cmp thead th{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-2);background:#FBFCFA;border-bottom:1px solid var(--line)}
+table.cmp tr:last-child td{border-bottom:0}
+table.cmp td.us{background:#F4F9F5}
+table.cmp th.us{background:var(--accent-soft);color:var(--accent)}
+table.cmp .nm{font-weight:650}
+table.cmp .p{font-family:var(--mono);font-size:11.5px;white-space:nowrap}
+.no{color:var(--muted)}
+.yes{color:var(--ok);font-weight:600}
+.note{font-size:11.5px;color:var(--muted-2);margin-top:10px;max-width:880px}
+
+.prices{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;align-items:stretch}
+.price{background:#fff;border:1px solid var(--line);border-radius:15px;padding:20px;display:flex;flex-direction:column;box-shadow:var(--sh)}
+.price.feat{border-color:#9CC9B6;box-shadow:0 16px 38px rgba(31,95,75,.13);position:relative}
+.price.feat:before{content:"Most people";position:absolute;top:-10px;left:20px;background:var(--accent);color:#fff;font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:3px 9px;border-radius:999px}
+.price .nm{font-size:14.5px;font-weight:700}
+.price .amt{font-size:33px;font-weight:700;letter-spacing:-.035em;margin:7px 0 1px}
+.price .amt span{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0}
+.price .per{font-size:11.5px;color:var(--muted-2);min-height:17px}
+.price ul{list-style:none;margin:13px 0 17px;padding:0;display:flex;flex-direction:column;gap:7px;font-size:12.5px}
+.price li{display:flex;gap:7px;line-height:1.4}
+.price li:before{content:"✓";color:var(--accent);font-weight:800;flex:0 0 13px}
+.price li.off{color:var(--muted-2)}
+.price li.off:before{content:"–";color:var(--muted-2)}
+.price .btn{width:100%;margin-top:auto}
+.assure{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:20px;font-size:12px;color:var(--muted)}
+.assure b{color:var(--ink-2)}
+
+.faq{max-width:840px;margin:0 auto}
+details{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:9px;overflow:hidden}
+summary{cursor:pointer;padding:15px 17px;font-weight:650;font-size:14px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";color:var(--muted-2);font-weight:400;font-size:17px;line-height:1}
+details[open] summary:after{content:"–"}
+details .a{padding:0 17px 15px;font-size:13.5px;color:var(--ink-2);line-height:1.6}
+details .a p:last-child{margin-bottom:0}
+details .a code{font-family:var(--mono);font-size:12px;background:#EEF1EB;border-radius:4px;padding:1px 5px}
+
+.honest{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.honest .card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:20px}
+.honest h3{font-size:14.5px;margin-bottom:9px}
+.honest ul{margin:0;padding-left:17px;font-size:13px;color:var(--ink-2);line-height:1.6}
+.honest li{margin-bottom:5px}
+
+footer.f{background:var(--ink);color:#AEB8B0;padding:42px 0 32px;font-size:12.5px}
+footer.f .in{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between;align-items:flex-start}
+footer.f a{color:#DFE7E0}
+footer.f .brand{color:#fff}
+footer.f .brand .cb{color:#8A948D}
+footer.f .cols{display:flex;gap:38px;flex-wrap:wrap}
+footer.f h4{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#8A948D;margin-bottom:8px}
+footer.f ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+footer.f .legal{margin-top:24px;padding-top:16px;border-top:1px solid #29332C;font-size:11px;color:#8A948D;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+
+dialog{border:0;border-radius:15px;padding:0;max-width:520px;width:calc(100% - 30px);box-shadow:0 30px 80px rgba(17,23,15,.3)}
+dialog::backdrop{background:rgba(17,23,15,.44)}
+.dlg-h{padding:19px 21px 0}
+.dlg-h h3{font-size:18px}
+.dlg-b{padding:12px 21px 6px;font-size:13.5px;color:var(--ink-2)}
+.dlg-b ul{padding-left:17px}
+.dlg-b li{margin-bottom:5px}
+.dlg-f{display:flex;gap:8px;justify-content:flex-end;padding:8px 21px 18px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,16px);background:var(--ink);color:#fff;padding:10px 15px;border-radius:9px;font-size:12.5px;opacity:0;pointer-events:none;transition:.18s;z-index:90;max-width:90vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:980px){
+  .hero-grid,.demo,.honest{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  .prices{grid-template-columns:1fr 1fr}
+  nav.top .lnk{display:none}
+  header.hero{padding:38px 0 24px}
+  .mock{transform:none}
+}
+@media (max-width:600px){
+  .wrap{padding:0 15px}
+  .brand .cb{display:none}
+  .brand .pn{white-space:nowrap;font-size:14px}
+  .brand img{width:22px}
+  nav.top .in{gap:10px}
+  nav.top .cta{padding:8px 11px;font-size:13px}
+  .cta-row .btn{width:100%}
+  .prices{grid-template-columns:1fr}
+  .price .amt{font-size:29px}
+}
+</style>
+</head>
+<body>
+
+<nav class="top">
+  <div class="wrap in">
+    <a class="brand" href="#">
+      <img src="assets/corebridge_logo.png" alt="COREBRIDGE" onerror="this.style.display='none'">
+      <span class="cb">COREBRIDGE /</span><span class="pn">AI Receipt</span>
+    </a>
+    <div class="lnk">
+      <a href="#try">The wording</a>
+      <a href="#what">What it does</a>
+      <a href="#compare">Where it sits</a>
+      <a href="#price">Pricing</a>
+      <a href="#faq">Questions</a>
+    </div>
+    <a class="btn primary sm cta" href="app.html">Open the workbench</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow"><span class="d"></span>AI disclosure page · per-project receipt</span>
+      <h1>“Did you use AI?” <em>Answer with a receipt.</em></h1>
+      <p class="sub">AI Receipt turns one project into a page the client can read in a minute: which tools you used, at which stage, how much of the work a person did, and what a person checked before it went out. It opens from a link with no account. The clause that matches your policy comes with it.</p>
+      <div class="cta-row">
+        <a class="btn violet lg" href="app.html">Make a receipt — free</a>
+        <a class="btn lg ghost" href="app.html?sample=1">Look at a finished one</a>
+      </div>
+      <div class="micro">
+        <span><b>Nothing is uploaded</b> — it stays in your browser</span>
+        <span><b>No account</b> to start</span>
+        <span><b>The free plan stays free</b></span>
+      </div>
+    </div>
+
+    <div class="mock" aria-hidden="true">
+      <div class="mock-h"><span class="ey">AI use receipt</span><span class="sn">17 Dec 2026, 14:02</span></div>
+      <div class="mock-b">
+        <div class="mt">Spring menu landing page</div>
+        <div class="mc">Northwind Coffee · delivered 12 Dec 2026 · policy: Disclose each project</div>
+        <div class="mfig"><b>24%</b><span>AI-assisted, by the account of the person who did the work</span></div>
+        <div class="mbar"><i class="h" style="width:76%"></i><i class="a" style="width:24%"></i></div>
+        <div class="mtag">AI co-created, human reviewed</div>
+        <div style="margin-top:11px">
+          <div class="mrow"><span class="st">First copy draft</span><span class="mb"><i style="background:#2A6F55;width:45%"></i><i style="background:#C8A03E;width:55%"></i></span><span class="pc">55%</span></div>
+          <div class="mrow"><span class="st">Layout and build</span><span class="mb"><i style="background:#2A6F55;width:75%"></i><i style="background:#C8A03E;width:25%"></i></span><span class="pc">25%</span></div>
+          <div class="mrow"><span class="st">Final review</span><span class="mb"><i style="background:#2A6F55;width:100%"></i></span><span class="pc">0%</span></div>
+        </div>
+        <div class="mtick"><span>✓ no client files uploaded</span><span>✓ reviewed by a person</span><span class="off">— complete tool list</span></div>
+        <div class="mfoot"><span>Claude · Midjourney · Copilot</span><span>prepared by R. Lindqvist</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="band alt" id="try">
+  <div class="wrap">
+    <div class="band-h">
+      <div class="kicker">The wording</div>
+      <h2>Pick your position. Take the sentences.</h2>
+      <p>Most of the difficulty is not the page, it is deciding what you will and will not do, and then saying the same thing in the contract, in the proposal and at the door. Choose a position and the wording follows. This is the same text the workbench copies.</p>
+    </div>
+    <div class="demo">
+      <div class="pane">
+        <div class="pane-h"><span>Your policy</span><span class="hint">one of four</span></div>
+        <div class="pane-b" id="polList">
+          <label class="pol on"><input type="radio" name="pol" value="none"><span><span class="n">No AI</span><span class="d">Nothing generated by a tool, and you say so in writing.</span></span></label>
+          <label class="pol"><input type="radio" name="pol" value="ask"><span><span class="n">Ask first</span><span class="d">Nothing on their material without written approval, per project.</span></span></label>
+          <label class="pol"><input type="radio" name="pol" value="disclose" checked><span><span class="n">Disclose each project</span><span class="d">Use it where it helps, and send a receipt with every delivery.</span></span></label>
+          <label class="pol"><input type="radio" name="pol" value="free"><span><span class="n">Use freely, with a receipt</span><span class="d">Your judgement, disclosed per project.</span></span></label>
+          <p class="hint" style="margin:10px 0 0">A fifth thing is not a policy but a habit: no client files, images or personal data in a third-party tool. That line is added to every version.</p>
+        </div>
+      </div>
+      <div class="pane">
+        <div class="pane-h"><span>What goes into the contract and the email</span><span class="hint">changes with the choice</span></div>
+        <div class="pane-b">
+          <div class="clause"><div class="lb">Contract clause</div><p id="dContract"></p></div>
+          <div class="clause"><div class="lb">Delivery note</div><p id="dDelivery"></p></div>
+          <div class="clause"><div class="lb">When the client asks out loud</div><code class="qs" id="dReply"></code></div>
+          <div class="demofoot">
+            <button class="btn violet sm" id="btnCopyDemo">Copy these three</button>
+            <a class="btn sm" href="app.html">Open the workbench</a>
+            <span class="tiny muted" id="polName"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="note">A clause is a starting point, not legal advice. This page does not tell you what your contract needs; it writes down what you have decided, in words a client can read without a lawyer.</p>
+  </div>
+</section>
+
+<section class="band" id="what">
+  <div class="wrap">
+    <div class="band-h">
+      <div class="kicker">What it does</div>
+      <h2>Three things, and one of them is the whole point.</h2>
+      <p>AI Receipt is not a detector, not a writing tool and not a compliance certificate. It is the record you hand over when a client asks how the work was made, and the record you keep for the day after.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="n">1</div>
+        <h3>A receipt the client can read in a minute</h3>
+        <p>Tools, stages, the AI share per stage, what a person did afterwards, and five statements that print ticked or blank. One page, one link, no login, and the same page prints as an A4 sheet.</p>
+      </div>
+      <div class="step">
+        <div class="n">2</div>
+        <h3>The number is explained, not hidden</h3>
+        <p>The headline figure is a weighted average of your stage estimates, and the page says it is an estimate. No tool can measure this. A person saying how the work was made is the only honest source there is.</p>
+      </div>
+      <div class="step">
+        <div class="n">3</div>
+        <h3>The words that go with it</h3>
+        <p>Contract clause, statement of work line, proposal sentence, delivery note and the answer to the question at the door, all generated from the same policy so you are not telling two stories.</p>
+      </div>
+    </div>
+
+    <div class="honest" style="margin-top:24px">
+      <div class="card">
+        <h3>What it does not do</h3>
+        <ul>
+          <li>No detection. It cannot tell you whether a file was made with AI, and it does not claim your work will pass a detector. Detectors are guesses, and they are wrong in both directions.</li>
+          <li>No certification or audit. Nothing here is checked by a third party; it is your statement, dated.</li>
+          <li>No signing service and no server. The client can acknowledge on their screen and send the line back; the page says plainly that it does not notify you.</li>
+          <li>No legal advice. The clause is a template with a fixed “not legal advice” line, and it says to have a lawyer read anything worth real money.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Why it is built this way</h3>
+        <ul>
+          <li>Client work is confidential. The page makes no request after it loads; you can watch the network panel and see nothing.</li>
+          <li>A record should outlive the tool. The receipt travels inside the link, so it opens in ten years with no account and nothing to shut down.</li>
+          <li>The uncomfortable parts stay visible. Statements you did not tick print as blanks, and the app warns you before you send a receipt with a hole in it.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="compare">
+  <div class="wrap">
+    <div class="band-h">
+      <div class="kicker">Where it sits</div>
+      <h2>The market sells sentences. This sells the record.</h2>
+      <p>Clause packs and policy kits already exist, from $9 to about $148, and they are useful: a lawyer-written clause is worth more than one written by a tool. What none of them do is keep a dated record per project and hand the client something to read. That is the part you cannot paste from a template twice a month.</p>
+    </div>
+    <div class="tablewrap">
+      <table class="cmp">
+        <thead><tr><th>What people buy now</th><th>Published price</th><th>What it gives you</th><th>A record per project</th><th>The client can open it</th></tr></thead>
+        <tbody>
+          <tr><td class="nm">AI Use &amp; Client Data Safety Kit (Gumroad)</td><td class="p">$9</td><td>Policy, disclosure wording, clause set, email scripts</td><td class="no">No — you write each one</td><td class="no">A document you attach</td></tr>
+          <tr><td class="nm">The AI Freelancer's Contract Kit</td><td class="p">$34</td><td>Contract templates with AI terms</td><td class="no">No</td><td class="no">A Word file</td></tr>
+          <tr><td class="nm">AI disclosure clauses (Contracts Market)</td><td class="p">$37</td><td>A clause library</td><td class="no">No</td><td class="no">A document</td></tr>
+          <tr><td class="nm">AI editing disclosure clause (The Artists' Lawyer)</td><td class="p">$65</td><td>Lawyer-written clause text</td><td class="no">No</td><td class="no">A document</td></tr>
+          <tr><td class="nm">AI disclaimer clause bundle (Legal Paige)</td><td class="p">$97</td><td>Clause bundle for service businesses</td><td class="no">No</td><td class="no">A document</td></tr>
+          <tr><td class="nm">AI disclosure &amp; policy pack (NESIE)</td><td class="p">$147.99</td><td>Done-for-you policy templates</td><td class="no">No</td><td class="no">A document</td></tr>
+          <tr><td class="nm">Free disclosure generators</td><td class="p">$0</td><td>Text generated on a web page</td><td class="no">No</td><td class="no">Copy and paste it yourself</td></tr>
+          <tr><td class="nm us">AI Receipt</td><td class="p us">$0 · $7 / month · $12 once · $19 / month</td><td>Policy, clause text, and the per-project receipt</td><td class="yes us">Yes — stages, tools, statements, dated</td><td class="yes us">Yes, a link with no login</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Prices and descriptions were read from vendor and marketplace pages on 17 December 2026. They change; check before you buy. Where a row says “a document”, the seller describes a file, not a page you can send a client.</p>
+  </div>
+</section>
+
+<section class="band" id="price">
+  <div class="wrap">
+    <div class="band-h" style="margin-left:auto;margin-right:auto;text-align:center">
+      <div class="kicker">Pricing</div>
+      <h2>One free project. Unlimited for $7 a month.</h2>
+      <p>No timer, no crossed-out price, no “only a few left”. The number on this page is the number at checkout, with tax added there before you pay.</p>
+    </div>
+
+    <div class="prices">
+      <div class="price">
+        <div class="nm">Free</div>
+        <div class="amt">$0</div>
+        <div class="per">no card · no expiry</div>
+        <ul>
+          <li>One project, one policy</li>
+          <li>Every field and all four policy levels</li>
+          <li>Receipt link with a small footer</li>
+          <li>Watermarked A4 PDF</li>
+          <li>JSON backup</li>
+        </ul>
+        <a class="btn primary" href="app.html">Start with one project</a>
+      </div>
+
+      <div class="price feat">
+        <div class="nm">Solo</div>
+        <div class="amt">$7 <span>/ month</span></div>
+        <div class="per">unlimited projects · cancel any time</div>
+        <ul>
+          <li>Everything in Free, unlimited</li>
+          <li>No footer on the receipt, no watermark</li>
+          <li>10 saved versions per project</li>
+          <li>Register of receipts as CSV</li>
+          <li>7 days to ask for the money back</li>
+        </ul>
+        <button class="btn violet" data-buy="solo">Get Solo — $7/month</button>
+      </div>
+
+      <div class="price">
+        <div class="nm">Lifetime</div>
+        <div class="amt">$12 <span>once</span></div>
+        <div class="per">the same as Solo, paid once</div>
+        <ul>
+          <li>Unlimited projects, no renewal</li>
+          <li>No footer, no watermark</li>
+          <li>Versions and CSV register</li>
+          <li>7 days to ask for the money back</li>
+        </ul>
+        <button class="btn primary" data-buy="life">Get Lifetime — $12</button>
+      </div>
+
+      <div class="price">
+        <div class="nm">Agency</div>
+        <div class="amt">$19 <span>/ month</span></div>
+        <div class="per">a studio, several clients</div>
+        <ul>
+          <li>Everything in Solo</li>
+          <li>Five policies, one per client</li>
+          <li>Three stage templates</li>
+          <li>Register sorted by client</li>
+          <li>7 days to ask for the money back</li>
+        </ul>
+        <button class="btn primary" data-buy="agency">Get Agency — $19/month</button>
+      </div>
+    </div>
+
+    <div class="assure">
+      <span><b>Polar</b> is the merchant of record: cards, tax receipts, refunds.</span>
+      <span>Also sold through <b>Gumroad</b> and <b>Payhip</b>.</span>
+      <span><b>7 days, no reason asked</b> — reply to the receipt.</span>
+      <span>Prices may change; anyone already paying keeps their price.</span>
+    </div>
+
+    <div class="card" style="background:#fff;border:1px solid var(--line);border-radius:13px;padding:20px;margin-top:24px">
+      <h3 style="font-size:14.5px;margin-bottom:7px">About the launch code</h3>
+      <p class="small muted" style="margin:0">Solo is $7 a month. The code <b class="mono">EARLYBIRD</b> makes it $5 a month while that coupon is running. The standard price stays on the page next to it, the coupon has a fixed number of redemptions set up at checkout, and there is no timer: if the code stops working, the price simply goes back to $7. Lifetime at $12 is less than two months of Solo on purpose. This product has no server to pay for, and a one-off price suits a tool you open when a project ends.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="faq">
+  <div class="wrap">
+    <div class="band-h" style="margin:0 auto 26px;text-align:center">
+      <div class="kicker">Questions</div>
+      <h2>Plain answers</h2>
+    </div>
+    <div class="faq">
+      <details open><summary>Where does my data go?</summary><div class="a"><p>Into this browser's local storage, on this machine. There is no account, no upload endpoint and no analytics script. Once the page has loaded it makes no request of its own, which you can check in the network panel.</p><p>To move your projects, use <b>Data → Download JSON</b> and import the file on the other machine.</p></div></details>
+      <details><summary>How can a link work with no server?</summary><div class="a"><p>The receipt is packed into the link itself. When the client opens it, their browser rebuilds the page from the link: no login, no database, nothing stored on our side. A receipt with a usage log makes a long link, so the workbench shows the length and suggests sending the PDF when it gets too long for a chat app.</p></div></details>
+      <details><summary>Is this legal advice?</summary><div class="a"><p>No. It is a template and a record. The clause text is a starting point written in plain English, with a fixed line saying it is not legal advice, and the product says to have a lawyer read anything worth real money. It does not know what your client's contract, your country or your insurer requires.</p></div></details>
+      <details><summary>What does the percentage actually mean?</summary><div class="a"><p>It is a weighted average of your per-stage estimates: if the first draft was 55% AI and the final review 0%, the headline moves with the weights you set. The receipt prints the number with the sentence “by the account of the person who did the work”, and says in small type that it is an estimate, not a measurement. Nothing on the market can measure this, and a number that pretends to is worse than an honest estimate.</p></div></details>
+      <details><summary>Will this stop a client saying my work is AI-generated?</summary><div class="a"><p>No. A receipt does not win an argument with a detector score; detectors guess, and they are wrong in both directions. What a receipt does is give the client a dated, specific account before the argument starts, and give you something to point at if one does. If a client's contract bans AI outright, the answer is the <b>No AI</b> policy and a different conversation, not a better receipt.</p></div></details>
+      <details><summary>What if I never use AI?</summary><div class="a"><p>Then the receipt is short and useful: the <b>No AI</b> policy, a 0% share, and the statements you tick. Saying “nothing here was generated by a tool” in a dated page is worth more than saying nothing, especially now that clients assume otherwise.</p></div></details>
+      <details><summary>The client ticks “I have read this”. Do I get told?</summary><div class="a"><p>No, and the page says so. There is no server behind the receipt, so the acknowledgement stays on the client's screen: they can copy the line into a message, or print the page with their name and the date on it. Anything that told you automatically would need an account, a server and their email address, and this build deliberately has none of those.</p></div></details>
+      <details><summary>Can I take a link back, or change what the client sees?</summary><div class="a"><p>No. A link is a photograph of the receipt at the moment you copied it, and it keeps working as that photograph. If the project changes, copy a new link and send it with “here is the updated version”. Treat a sent link as sent.</p></div></details>
+      <details><summary>Do I need an account?</summary><div class="a"><p>No. The free plan needs nothing at all. A licence key from a receipt turns a paid plan on in the browser it is entered in. This build checks the shape of the key; the provider's record of the purchase is the real one.</p></div></details>
+      <details><summary>Is the free plan a trial?</summary><div class="a"><p>No. It is a permanent, smaller plan: one project, one policy, every field, all four levels of wording, a receipt link with a small footer and a watermarked PDF. You move to Solo when you have a second project or want a clean PDF.</p></div></details>
+      <details><summary>Does it work offline?</summary><div class="a"><p>Yes. After the first load there is nothing to fetch: useful on a plane, on a client's locked-down laptop, or in a studio with bad wifi. Export a JSON copy before you clear site data.</p></div></details>
+      <details><summary>What if I want my money back?</summary><div class="a"><p>Reply to the receipt within 7 days and say so; no reason needed. Polar, Gumroad and Payhip each handle the refund on their side, and card refunds usually appear in 5 to 10 business days. Cancelling Solo is done from the receipt link and keeps working until the end of the paid month.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<footer class="f">
+  <div class="wrap">
+    <div class="in">
+      <div style="max-width:330px">
+        <div class="brand" style="margin-bottom:9px">
+          <img src="assets/corebridge_logo.png" alt="" onerror="this.style.display='none'">
+          <span class="cb">COREBRIDGE /</span><span class="pn">AI Receipt</span>
+        </div>
+        <p style="margin:0">A per-project record of where AI was used and where a person took over, with a link the client can open and the clause that matches.</p>
+      </div>
+      <div class="cols">
+        <div><h4>Product</h4><ul>
+          <li><a href="app.html">The workbench</a></li>
+          <li><a href="app.html?sample=1">A finished receipt</a></li>
+          <li><a href="#price">Pricing</a></li>
+          <li><a href="#faq">Questions</a></li>
+        </ul></div>
+        <div><h4>Other COREBRIDGE tools</h4><ul>
+          <li><a href="https://ktown999.github.io/brandkithub/">BrandKit Hub</a></li>
+          <li><a href="https://ktown999.github.io/tendergate/">TenderGate</a></li>
+          <li><a href="https://ktown999.github.io/roundproof/">RoundProof</a></li>
+          <li><a href="https://ktown999.github.io/retainerlens/">RetainerLens</a></li>
+          <li><a href="https://ktown999.github.io/shipnote/">ShipNote</a></li>
+          <li><a href="https://ktown999.github.io/licensecard/">LicenseCard</a></li>
+        </ul></div>
+        <div><h4>Contact</h4><ul>
+          <li><a href="mailto:bridgeco31@gmail.com">bridgeco31@gmail.com</a></li>
+          <li>Email only — no phone support</li>
+        </ul></div>
+      </div>
+    </div>
+    <div class="legal">
+      <span>Operated by COREBRIDGE · bridgeco31@gmail.com · © <span id="yr">2026</span></span>
+      <span>Vendor prices read 17 December 2026. AI Receipt records what you tell it; it is not legal advice and not a certification.</span>
+    </div>
+  </div>
+</footer>
+
+<dialog id="dlg">
+  <div class="dlg-h"><h3 id="dlgTitle"></h3></div>
+  <div class="dlg-b" id="dlgBody"></div>
+  <div class="dlg-f" id="dlgFoot"></div>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script src="receipt.js"></script>
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var CHECKOUT={polar:{solo:'',life:'',agency:''},gumroad:{solo:'',life:'',agency:''},payhip:{solo:'',life:'',agency:''}};
+
+/* ---------- the live wording ---------- */
+var current='disclose';
+function renderWording(){
+  var c=AR.clauses(current);
+  $('#dContract').textContent=c.contract;
+  $('#dDelivery').textContent=c.delivery;
+  $('#dReply').textContent=c.reply;
+  $('#polName').textContent=AR.level(current).name+' · '+AR.level(current).short;
+  document.querySelectorAll('.pol').forEach(function(el){
+    el.classList.toggle('on',el.querySelector('input').checked);
+  });
+}
+document.querySelectorAll('.pol input').forEach(function(r){
+  r.addEventListener('change',function(){current=this.value;renderWording();});
+});
+renderWording();
+
+function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show');},2200);}
+function copyText(text,msg){
+  var done=function(ok){toast(ok?(msg||'Copied'):'Copy was blocked — select the text instead.');};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){done(true);},function(){legacy();});}
+  else legacy();
+  function legacy(){
+    try{var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.top='-1000px';document.body.appendChild(ta);ta.select();var ok=document.execCommand('copy');ta.remove();done(!!ok);}
+    catch(e){done(false);}
+  }
+}
+$('#btnCopyDemo').addEventListener('click',function(){
+  var c=AR.clauses(current);
+  copyText('Contract\n'+c.contract+'\n\nDelivery note\n'+c.delivery+'\n\nIf asked\n'+c.reply,'Three pieces copied — policy: '+AR.level(current).name);
+});
+
+/* ---------- checkout ---------- */
+function openDialog(title,body,actions){
+  $('#dlgTitle').textContent=title;$('#dlgBody').innerHTML=body;
+  var f=$('#dlgFoot');f.innerHTML='';
+  (actions||[{label:'Close',cls:'primary',fn:closeDialog}]).forEach(function(a){
+    var b=document.createElement('button');b.className='btn '+(a.cls||'');b.textContent=a.label;
+    b.addEventListener('click',a.fn);f.appendChild(b);
+  });
+  if(!$('#dlg').open) $('#dlg').showModal();
+}
+function closeDialog(){if($('#dlg').open)$('#dlg').close();}
+$('#dlg').addEventListener('click',function(e){if(e.target===$('#dlg'))closeDialog();});
+function priceList(){
+  return '<ul><li><b>Solo — $7 a month.</b> Unlimited projects, no footer, clean PDF, 10 saved versions per project, CSV register. $5 a month with the code EARLYBIRD while the coupon runs.</li>'+
+    '<li><b>Lifetime — $12 once.</b> The same, paid once.</li>'+
+    '<li><b>Agency — $19 a month.</b> Everything in Solo, five policies, three stage templates, register grouped by client.</li>'+
+    '<li><b>Free — $0.</b> One project, one policy, a small footer on the receipt, watermarked PDF.</li>'+
+    '<li>7 days to ask for the money back, no reason needed. Polar is the merchant of record.</li></ul>';
+}
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-buy]'); if(!b) return;
+  var kind=b.dataset.buy;
+  var dlg={
+    solo:['Solo — $7 a month','<p><b>Unlimited projects, a clean PDF, no footer on the receipt.</b> Cancel any time from the receipt; it runs to the end of the paid month.</p>'],
+    life:['Lifetime — $12 once','<p><b>The same as Solo, paid once.</b> Unlimited projects, clean PDF, no footer, versions and CSV. No renewal.</p>'],
+    agency:['Agency — $19 a month','<p><b>For a studio with several clients.</b> Five policies, three stage templates and a register grouped by client. Everything in Solo.</p>']
+  }[kind];
+  openDialog(dlg[0],dlg[1]+priceList(),
+    [{label:'Close',cls:'ghost',fn:closeDialog},
+     {label:'Polar',cls:'violet',fn:function(){go('polar',kind);}},
+     {label:'Gumroad',cls:'primary',fn:function(){go('gumroad',kind);}},
+     {label:'Payhip',cls:'primary',fn:function(){go('payhip',kind);}}]);
+});
+function go(provider,kind){
+  var url=(CHECKOUT[provider]||{})[kind];
+  if(url){window.open(url,'_blank','noopener');return;}
+  openDialog('Checkout is not connected yet',
+    '<p>The '+AR.esc(provider)+' link has not been pasted into this build yet. Nothing is charged here.</p>'+
+    '<p>Write to <b>bridgeco31@gmail.com</b> with the plan you want. You will get a payment link and a licence key.</p>',
+    [{label:'Close',cls:'ghost',fn:closeDialog},
+     {label:'Write to reserve',cls:'violet',fn:function(){location.href='mailto:bridgeco31@gmail.com?subject='+encodeURIComponent('AI Receipt — '+kind)+'&body='+encodeURIComponent('Plan: '+kind+'\nName: ');}}]);
+}
+$('#yr').textContent=new Date().getFullYear();
+window.ARLand={wording:function(k){current=k;renderWording();return AR.clauses(k);},version:'1.0'};
+})();
+</script>
+</body>
+</html>

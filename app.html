@@ -1,0 +1,1407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Receipt — workbench</title>
+<meta name="description" content="The AI Receipt workbench: a policy, a per-project AI use receipt, a client link and A4 PDF, a clause library and a usage log. Everything is stored in your browser.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#101413">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23101413'/%3E%3Cpath d='M9 10h14v12l-3-2-3 2-3-2-3 2z' fill='%235FD3A6'/%3E%3Cpath d='M12 15h6M12 18h4' stroke='%23101413' stroke-width='1.4'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#11170F;--ink-2:#2A322D;--muted:#5C665F;--muted-2:#8A948D;
+  --bg:#F5F6F2;--card:#fff;--line:#DFE4DC;--line-2:#EBEEE7;
+  --accent:#1F5F4B;--accent-2:#17493A;--accent-soft:#E4EFE9;
+  --human:#2A6F55;--ai:#C8A03E;--ai-soft:#FBF2DA;
+  --ok:#1B5E43;--ok-soft:#E4F0E9;--warn:#7A5A0C;--warn-soft:#FBF2DA;--red:#9C3A22;--red-soft:#FBEBE4;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --sh:0 1px 2px rgba(17,23,15,.04),0 8px 22px rgba(17,23,15,.05);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+h1,h2,h3,h4{margin:0;letter-spacing:-.02em;line-height:1.15}
+p{margin:0 0 12px}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1220px;margin:0 auto;padding:0 22px}
+.mono{font-family:var(--mono)}
+.small{font-size:12.5px}
+.tiny{font-size:11px}
+.muted{color:var(--muted)}
+.hide{display:none!important}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 13px;font-size:13px;font-weight:650;cursor:pointer;transition:.12s;text-decoration:none;color:var(--ink);white-space:nowrap}
+.btn:hover{border-color:#C9D2C6;background:#FCFDFB}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.primary:hover{background:#232C26}
+.btn.violet{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.violet:hover{background:var(--accent-2)}
+.btn.sm{padding:5px 9px;font-size:11.5px;border-radius:7px}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.danger{color:var(--red);border-color:#EED9D1}
+
+header.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+header.top .bar{display:flex;align-items:center;gap:16px;height:56px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink)}
+.brand img{width:24px;height:auto;display:block;border-radius:4px}
+.brand .cb{font-size:10px;letter-spacing:.15em;color:var(--muted-2);font-weight:600}
+.brand .pn{font-size:15px;letter-spacing:-.02em}
+.topright{display:flex;align-items:center;gap:8px;margin-left:auto}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;border:1px solid var(--line);background:#fff;color:var(--ink-2)}
+.chip.plan{background:var(--accent-soft);border-color:#CBE0D6;color:var(--ok)}
+.chip.plan.free{background:#EFF2EC;border-color:var(--line);color:var(--muted)}
+.chip.count{font-weight:600;color:var(--muted)}
+nav.tabs{display:flex;gap:2px;border-top:1px solid var(--line-2);overflow-x:auto}
+nav.tabs button{border:0;background:none;padding:10px 13px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+nav.tabs button:hover{color:var(--ink)}
+nav.tabs button.active{color:var(--ink);border-bottom-color:var(--accent)}
+nav.tabs .n{display:inline-block;margin-left:5px;font-size:10px;background:#EFF2EC;border-radius:999px;padding:1px 6px;color:var(--muted-2);font-weight:700}
+
+main{padding:24px 0 60px;min-height:60vh}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.ph h1{font-size:26px}
+.ph .sub{font-size:13px;color:var(--muted);margin-top:5px}
+.phr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+.searchbar{display:flex;gap:10px;margin-bottom:16px}
+.searchbar input{flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-size:13.5px;background:#fff;outline:none}
+.searchbar input:focus{border-color:#9CC9B6;box-shadow:0 0 0 3px rgba(31,95,75,.1)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:13px;overflow:hidden;box-shadow:var(--sh);display:flex;flex-direction:column;transition:.13s;cursor:pointer}
+.pcard:hover{border-color:#C9D2C6;transform:translateY(-1px)}
+.pc-top{padding:13px 14px 6px;display:block}
+.pc-nm{font-size:15.5px;font-weight:700;letter-spacing:-.015em}
+.pc-cl{font-size:11.5px;color:var(--muted);margin-top:2px}
+.pc-body{padding:0 14px 10px;flex:1}
+.pc-fig{display:flex;align-items:baseline;gap:7px;margin-top:6px}
+.pc-fig b{font-size:22px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.pc-fig span{font-size:10.5px;color:var(--muted-2);line-height:1.3}
+.pbar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--line-2);margin-top:7px}
+.pbar i{display:block;height:100%}
+.pbar .h{background:var(--human)}
+.pbar .a{background:var(--ai)}
+.pc-meta{display:flex;gap:8px;flex-wrap:wrap;font-size:10.5px;color:var(--muted-2);margin-top:8px}
+.pc-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-top:1px solid var(--line-2);background:#FBFCFA}
+.pc-foot .dt{font-size:10.5px;color:var(--muted-2)}
+.acts{display:flex;gap:2px}
+.iconbtn{border:0;background:none;padding:4px 6px;border-radius:6px;font-size:11px;color:var(--muted);cursor:pointer;font-weight:600}
+.iconbtn:hover{background:#EFF2EC;color:var(--ink)}
+.iconbtn.del:hover{background:var(--red-soft);color:var(--red)}
+
+.bandtag{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 8px;border:1px solid transparent;white-space:nowrap}
+.bandtag.b-none{background:var(--accent-soft);color:var(--ok);border-color:#CBE0D6}
+.bandtag.b-assist{background:var(--ai-soft);color:var(--warn);border-color:#EBDCAE}
+.bandtag.b-co{background:#F7EBD9;color:#8A5510;border-color:#EAD3B0}
+.bandtag.b-drafted{background:#FBEBE4;color:#8C3A1C;border-color:#F0CDBC}
+
+.addcard{border:1px dashed #CDD5CB;border-radius:13px;min-height:168px;display:flex;flex-direction:column;gap:4px;
+  align-items:center;justify-content:center;background:transparent;color:var(--muted);font:inherit;font-size:13px;
+  font-weight:650;cursor:pointer;transition:.12s}
+.addcard:hover{border-color:var(--accent);color:var(--accent);background:#fff}
+.addcard span{font-size:22px;line-height:1;color:var(--muted-2)}
+.empty{background:#fff;border:1px dashed var(--line);border-radius:13px;padding:34px 24px;text-align:center}
+.empty h3{font-size:16px;margin-bottom:6px}
+.empty p{font-size:13px;color:var(--muted);max-width:470px;margin:0 auto 14px}
+.empty .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+
+.rhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.back{border:0;background:none;color:var(--muted);font-size:12.5px;font-weight:650;cursor:pointer;padding:0}
+.back:hover{color:var(--ink)}
+.rhead h1{font-size:25px;margin-right:auto}
+select.sel{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 9px;font-size:12.5px;max-width:240px}
+
+.ksec{background:#fff;border:1px solid var(--line);border-radius:13px;margin-bottom:14px;box-shadow:var(--sh);overflow:hidden}
+.ksec-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line-2);flex-wrap:wrap}
+.ksec-h h2{font-size:14px;letter-spacing:-.01em}
+.ksec-h .hint{font-size:11px;color:var(--muted-2);font-weight:400;margin-right:auto}
+.ksec-h .acts{display:flex;gap:6px;flex-wrap:wrap}
+.ksec-b{padding:14px 16px}
+.ksec-b.flush{padding:0}
+
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.field input,.field textarea,.field select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;background:#fff;outline:none;width:100%}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:#9CC9B6;box-shadow:0 0 0 3px rgba(31,95,75,.1)}
+.field textarea{resize:vertical;line-height:1.5}
+.field.wide{grid-column:1/-1}
+
+.ktable{width:100%;border-collapse:collapse}
+.ktable th{text-align:left;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);padding:8px;border-bottom:1px solid var(--line);font-weight:800;background:#FBFCFA}
+.ktable td{padding:6px 8px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+.ktable tr:last-child td{border-bottom:0}
+.ktable input[type=text],.ktable input[type=date],.ktable input[type=number],.ktable select{border:1px solid transparent;background:transparent;border-radius:6px;padding:5px 7px;font-size:12.5px;width:100%;outline:none}
+.ktable input:hover,.ktable select:hover{border-color:var(--line)}
+.ktable input:focus,.ktable select:focus{border-color:#9CC9B6;background:#fff}
+.ktable .r{text-align:right;white-space:nowrap}
+.ktable .num{font-family:var(--mono);font-size:11.5px;text-align:center}
+.ktable td.tight{width:74px}
+.ktable .hintcell{font-size:10.5px;color:var(--muted-2)}
+
+.summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:16px;align-items:start}
+.sumbox{background:#F8FAF7;border:1px solid var(--line);border-radius:11px;padding:14px 15px}
+.sumtag{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sumnum{display:flex;align-items:baseline;gap:8px;margin-top:7px}
+.sumnum b{font-size:30px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.sumnum span{font-size:11px;color:var(--muted-2);line-height:1.3;max-width:200px}
+.sumline{font-size:12px;color:var(--ink-2);margin:8px 0 0;line-height:1.45}
+.warnbox{border:1px solid #EBDCAE;background:var(--warn-soft);border-radius:11px;padding:12px 14px;font-size:12px;color:#6B4F08}
+.warnbox.ok{border-color:#CBE0D6;background:var(--ok-soft);color:var(--ok)}
+.warnbox h3{font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;font-weight:800}
+.warnbox ul{margin:0;padding-left:16px;line-height:1.45}
+.warnbox li{margin-bottom:4px}
+.warnbox p{margin:0}
+
+.attlist{display:flex;flex-direction:column;gap:9px}
+.att{display:flex;gap:9px;align-items:flex-start;font-size:12.5px}
+.att input{margin:3px 0 0}
+.att .t{font-weight:650;display:block;color:var(--ink)}
+.att .d{font-size:11px;color:var(--muted-2);display:block;line-height:1.4}
+
+.banner{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-radius:10px;padding:10px 13px;font-size:12.5px;margin-bottom:14px}
+.banner.free{background:var(--accent-soft);border:1px solid #CBE0D6;color:var(--accent)}
+.banner.warn{background:var(--warn-soft);border:1px solid #EADBBB;color:#6F4708}
+
+.sharegrid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:var(--sh);overflow:hidden}
+.panel-h{padding:11px 14px;border-bottom:1px solid var(--line-2);font-size:12px;font-weight:700;display:flex;justify-content:space-between;gap:10px;background:#FBFCFA}
+.panel-h .hint{font-weight:400;color:var(--muted-2)}
+.panel-b{padding:14px}
+.opt{display:flex;gap:9px;align-items:flex-start;padding:6px 0;font-size:13px}
+.opt input{margin:3px 0 0}
+.opt .t{font-weight:600;display:block}
+.opt .d{font-size:11px;color:var(--muted-2);display:block;line-height:1.4}
+.linkbox{display:flex;gap:6px;margin-top:6px}
+.linkbox input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-family:var(--mono);font-size:11px;background:#FBFCFA;outline:none}
+.linkmeta{font-size:10.5px;color:var(--muted-2);margin-top:6px}
+.prevwrap{background:#E9ECE5;border:1px solid var(--line);border-radius:13px;padding:10px;box-shadow:var(--sh)}
+.prevhd{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;color:var(--muted);padding:0 2px 8px}
+.prevhd span{font-weight:400;color:var(--muted-2)}
+iframe{width:100%;height:780px;border:0;background:#fff;border-radius:9px;display:block}
+.prevnote{font-size:10.5px;color:var(--muted-2);padding:7px 2px 0}
+
+.clausegrp{background:#fff;border:1px solid var(--line);border-radius:11px;margin-bottom:11px;box-shadow:var(--sh);overflow:hidden}
+.clausegrp .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line-2);background:#FBFCFA}
+.clausegrp .hd b{font-size:12px}
+.clausegrp .hd span{font-size:10.5px;color:var(--muted-2)}
+.clausegrp .tx{padding:12px 14px;font-size:12.8px;line-height:1.6;color:var(--ink-2);white-space:pre-wrap}
+.pill-ok{background:var(--ok-soft);color:var(--ok);border-radius:4px;padding:1px 5px;font-size:9.5px;font-weight:700}
+.pill-warn{background:var(--warn-soft);color:var(--warn);border-radius:4px;padding:1px 5px;font-size:9.5px;font-weight:700}
+
+.planbox{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.pl{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px;box-shadow:var(--sh);display:flex;flex-direction:column}
+.pl.now{border-color:#9CC9B6;box-shadow:0 10px 26px rgba(31,95,75,.12)}
+.pl .nm{font-size:12.5px;font-weight:700;color:var(--muted)}
+.pl .amt{font-size:25px;font-weight:700;letter-spacing:-.03em;margin:5px 0 1px}
+.pl .amt span{font-size:12px;font-weight:600;color:var(--muted)}
+.pl .per{font-size:11px;color:var(--muted-2);min-height:16px}
+.pl ul{list-style:none;margin:10px 0 13px;padding:0;display:flex;flex-direction:column;gap:5px;font-size:11.8px}
+.pl li{display:flex;gap:6px;line-height:1.35}
+.pl li:before{content:"✓";color:var(--accent);font-weight:800}
+.pl li.off{color:var(--muted-2)}
+.pl li.off:before{content:"–";color:var(--muted-2)}
+.pl .btn{margin-top:auto;width:100%}
+.limtable{width:100%;border-collapse:collapse;font-size:12.5px;background:#fff}
+.limtable th,.limtable td{padding:8px 11px;border-bottom:1px solid var(--line-2);text-align:left}
+.limtable th{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);background:#FBFCFA}
+.limtable td:first-child{font-weight:600}
+
+.datagrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.dcard{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px;box-shadow:var(--sh)}
+.dcard h3{font-size:13.5px;margin-bottom:5px}
+.dcard p{font-size:12px;color:var(--muted);margin-bottom:11px}
+.dcard .row{display:flex;gap:7px;flex-wrap:wrap}
+.archlist .it{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--line-2);font-size:12.5px}
+.archlist .it:last-child{border-bottom:0}
+.archlist .nm{font-weight:650;margin-right:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.archlist .dt{font-size:10.5px;color:var(--muted-2)}
+
+dialog{border:0;border-radius:14px;padding:0;max-width:540px;width:calc(100% - 28px);box-shadow:0 28px 70px rgba(17,23,15,.3)}
+dialog::backdrop{background:rgba(17,23,15,.42)}
+.dlg-h{padding:18px 20px 0}
+.dlg-h h3{font-size:17px}
+.dlg-b{padding:12px 20px 6px;font-size:13px;color:var(--ink-2);max-height:64vh;overflow:auto}
+.dlg-b ul{padding-left:17px;margin:8px 0}
+.dlg-b li{margin-bottom:5px}
+.dlg-b textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px;font-family:var(--mono);font-size:11.5px;line-height:1.55;resize:vertical;outline:none}
+.dlg-b input[type=text]{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:13px;outline:none;font-family:var(--mono)}
+.dlg-f{display:flex;gap:8px;justify-content:flex-end;padding:8px 20px 18px;flex-wrap:wrap}
+.hint{font-size:11px;color:var(--muted-2)}
+
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,16px);background:var(--ink);color:#fff;padding:10px 15px;border-radius:9px;font-size:12.5px;opacity:0;pointer-events:none;transition:.18s;z-index:80;max-width:92vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+footer.f{border-top:1px solid var(--line);padding:20px 0 30px;font-size:11px;color:var(--muted-2)}
+footer.f .in{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+
+@media (max-width:1080px){
+  .sharegrid,.datagrid,.summary{grid-template-columns:1fr}
+  .planbox{grid-template-columns:1fr 1fr}
+  .fields{grid-template-columns:1fr}
+  iframe{height:640px}
+}
+@media (max-width:720px){
+  .wrap{padding:0 14px}
+  .topright .chip.count{display:none}
+  .brand .cb{display:none}
+  .brand .pn{white-space:nowrap;font-size:14px}
+  .brand img{width:20px}
+  .planbox{grid-template-columns:1fr}
+  .ktable thead{display:none}
+  .ktable tr{display:block;border-bottom:1px solid var(--line-2);padding:7px 0}
+  .ktable td{display:flex;gap:8px;align-items:center;border:0;padding:3px 10px;width:auto!important}
+  .ktable td:before{content:attr(data-l);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);width:70px;flex:0 0 70px;font-weight:800}
+  .ktable td.r{text-align:left}
+  iframe{height:540px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="index.html">
+      <img src="assets/corebridge_logo.png" alt="COREBRIDGE" onerror="this.style.display='none'">
+      <span class="cb">COREBRIDGE /</span><span class="pn">AI Receipt</span>
+    </a>
+    <div class="topright">
+      <span class="chip count" id="countChip">0 projects</span>
+      <span class="chip plan free" id="planChip">Free</span>
+    </div>
+  </div>
+  <nav class="tabs wrap">
+    <button data-view="projects">Projects <span class="n" id="nProjects">0</span></button>
+    <button data-view="receipt">Receipt</button>
+    <button data-view="policy">Policy</button>
+    <button data-view="share">Share</button>
+    <button data-view="clauses">Clauses</button>
+    <button data-view="data">Data</button>
+    <button data-view="plan">Plan</button>
+  </nav>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <!-- PROJECTS -->
+    <section id="view-projects">
+      <div class="ph">
+        <div>
+          <h1>Projects</h1>
+          <div class="sub" id="projectsSub">One receipt per project. Open a card to record how the work was made.</div>
+        </div>
+        <div class="phr">
+          <button class="btn" id="btnSample">Load a sample project</button>
+          <button class="btn primary" id="btnNew">New project</button>
+        </div>
+      </div>
+      <div class="searchbar"><input id="pSearch" type="search" placeholder="Search a client, a project, a tool" autocomplete="off"></div>
+      <div class="grid" id="projectGrid"></div>
+    </section>
+
+    <!-- RECEIPT -->
+    <section id="view-receipt" class="hide">
+      <div id="recEmpty"></div>
+      <div id="recBody" class="hide">
+        <div class="rhead">
+          <button class="back" data-view="projects">← All projects</button>
+          <h1 id="recName">Project</h1>
+          <select class="sel" id="projSwitch" aria-label="Switch project"></select>
+          <button class="btn" data-view="share">Receipt link →</button>
+        </div>
+
+        <div class="summary">
+          <div class="ksec" style="margin:0">
+            <div class="ksec-h"><h2>Details</h2><span class="hint">The first lines the client reads</span></div>
+            <div class="ksec-b">
+              <div class="fields">
+                <div class="field"><label for="fClient">Client</label><input id="fClient" data-f="client" type="text" placeholder="Northwind Coffee"></div>
+                <div class="field"><label for="fName">Project</label><input id="fName" data-f="name" type="text" placeholder="Spring campaign landing page"></div>
+                <div class="field wide"><label for="fDeliv">What was delivered</label><input id="fDeliv" data-f="deliverable" type="text" placeholder="One landing page: copy, layout and build"></div>
+                <div class="field"><label for="fStart">Worked on from</label><input id="fStart" data-f="start" type="date"></div>
+                <div class="field"><label for="fEnd">Delivered on</label><input id="fEnd" data-f="end" type="date"></div>
+                <div class="field"><label for="fPolicy">Policy on this project</label><select id="fPolicy" data-f="pid"></select></div>
+                <div class="field"><label for="fBy">Prepared by</label><input id="fBy" data-f="by" type="text" placeholder="Your name or studio"></div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="sumbox">
+              <div class="sumtag"><span class="bandtag b-assist" id="sumTag">—</span><span class="tiny muted" id="sumSteps">0 stages</span></div>
+              <div class="sumnum"><b id="sumNum">0%</b><span>AI-assisted, weighted by stage</span></div>
+              <div class="pbar" style="margin-top:8px"><i class="h" id="sumH" style="width:100%"></i><i class="a" id="sumA" style="width:0"></i></div>
+              <p class="sumline" id="sumLine"></p>
+            </div>
+            <div class="warnbox" id="warnBox" style="margin-top:12px"></div>
+          </div>
+        </div>
+
+        <div class="ksec" style="margin-top:14px">
+          <div class="ksec-h"><h2>Tools used</h2><span class="hint">What the tool was used for, and whether its output reached the delivery</span>
+            <div class="acts"><button class="btn sm primary" id="btnAddTool">Add tool</button></div>
+          </div>
+          <div class="ksec-b flush"><div style="overflow-x:auto"><table class="ktable" id="toolTable"></table></div></div>
+        </div>
+
+        <div class="ksec">
+          <div class="ksec-h"><h2>Stage by stage</h2><span class="hint">An honest estimate per stage, with what a person did afterwards</span>
+            <div class="acts"><button class="btn sm" id="btnTemplate">Use a template</button><button class="btn sm primary" id="btnAddStep">Add stage</button></div>
+          </div>
+          <div class="ksec-b flush"><div style="overflow-x:auto"><table class="ktable" id="stepTable"></table></div></div>
+        </div>
+
+        <div class="ksec">
+          <div class="ksec-h"><h2>Statements</h2><span class="hint">Every one prints either ticked or blank — a blank line is information too</span></div>
+          <div class="ksec-b"><div class="attlist" id="attList"></div></div>
+        </div>
+
+        <div class="ksec">
+          <div class="ksec-h"><h2>Note to the client</h2><span class="hint">Shown on the receipt, above the small print</span></div>
+          <div class="ksec-b">
+            <div class="fields">
+              <div class="field wide"><textarea id="fNote" data-f="note" rows="3" placeholder="What the client should know that the table does not show."></textarea></div>
+              <div class="field wide"><label for="fInternal">Internal note (never sent)</label><textarea id="fInternal" data-f="internal" rows="2" placeholder="Your own record: what the client said, what to watch next time."></textarea></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ksec">
+          <div class="ksec-h"><h2>Usage log</h2><span class="hint">Dated entries as the project ran — the receipt can carry them</span>
+            <div class="acts"><button class="btn sm primary" id="btnAddLog">Add entry</button></div>
+          </div>
+          <div class="ksec-b flush"><div style="overflow-x:auto"><table class="ktable" id="logTable"></table></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- POLICY -->
+    <section id="view-policy" class="hide">
+      <div class="ph">
+        <div><h1>Policy</h1><div class="sub" id="policySub">Your standing position on AI tools. Projects point at one of these.</div></div>
+        <div class="phr"><button class="btn primary" id="btnNewPolicy">New policy</button></div>
+      </div>
+      <div id="policyList"></div>
+      <div class="ksec">
+        <div class="ksec-h"><h2>Wording for the selected policy</h2><span class="hint">Copy what you need; change the brackets</span></div>
+        <div class="ksec-b" id="policyClauses"></div>
+      </div>
+      <p class="hint" style="margin-top:10px">These sentences are a starting point, not legal advice. If a contract is worth real money, have a lawyer read it.</p>
+    </section>
+
+    <!-- SHARE -->
+    <section id="view-share" class="hide">
+      <div class="ph">
+        <div><h1>Receipt link</h1><div class="sub">One link per project. No account for the client, no download, opens on a phone.</div></div>
+        <div class="phr"><a class="btn" href="index.html">Back to site</a></div>
+      </div>
+      <div id="shareEmpty"></div>
+      <div id="shareBody" class="hide">
+        <div id="shareBanner"></div>
+        <div class="sharegrid">
+          <div>
+            <div class="panel">
+              <div class="panel-h"><span>What travels in the link</span><span class="hint">the receipt itself</span></div>
+              <div class="panel-b">
+                <label class="opt"><input type="checkbox" id="incLog"><span><span class="t">Include the usage log</span><span class="d">Dated entries make the account checkable, and make the link longer.</span></span></label>
+                <label class="opt"><input type="checkbox" id="incNote"><span><span class="t">Include your note to the client</span><span class="d">Off leaves the receipt to the tables and statements alone.</span></span></label>
+                <p class="hint" style="margin:8px 0 0">Tools, stages, statements and the policy line are always included: they are the receipt.</p>
+              </div>
+            </div>
+            <div class="panel" style="margin-top:14px">
+              <div class="panel-h"><span>The link</span><span class="hint">a snapshot, not a live page</span></div>
+              <div class="panel-b">
+                <div class="linkbox"><input id="shareLink" type="text" readonly value=""><button class="btn primary" id="btnCopyLink">Copy</button></div>
+                <div class="linkmeta" id="linkMeta">Building the link…</div>
+                <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:11px">
+                  <button class="btn" id="btnOpen">Open the receipt</button>
+                  <button class="btn" id="btnPrint">Print or save as PDF</button>
+                </div>
+                <p class="hint" style="margin-top:12px">The receipt travels inside the link, so it opens with no server and no login. If you change the project later, that link still shows the version you sent: copy a new one when the client should see the update.</p>
+              </div>
+            </div>
+            <div class="warnbox" id="warnBox2" style="margin-top:14px"></div>
+          </div>
+          <div class="prevwrap">
+            <div class="prevhd"><span>Preview</span><span>exactly what the client opens</span></div>
+            <iframe id="shareFrame" title="Receipt preview" src="about:blank"></iframe>
+            <div class="prevnote">Printing from this page gives the same A4 sheet the client can save. The acknowledgement line at the bottom is filled in by the client, on their screen.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLAUSES -->
+    <section id="view-clauses" class="hide">
+      <div class="ph">
+        <div><h1>Clauses</h1><div class="sub" id="clauseSub">The words that go in the contract, the proposal and the delivery email.</div></div>
+        <div class="phr"><button class="btn primary" id="btnCopyAll">Copy everything</button></div>
+      </div>
+      <div id="clauseBody"></div>
+      <p class="hint" style="margin-top:10px">A template is a starting point. It is not legal advice, and it is not a substitute for a contract that fits the work.</p>
+    </section>
+
+    <!-- DATA -->
+    <section id="view-data" class="hide">
+      <div class="ph">
+        <div><h1>Data</h1><div class="sub">Your projects live in this browser. These buttons move them in and out.</div></div>
+      </div>
+      <div class="ksec">
+        <div class="ksec-h"><h2>Your details</h2><span class="hint">used on the receipt header</span></div>
+        <div class="ksec-b"><div class="fields"><div class="field wide"><label for="fStudio">Your name or studio</label><input id="fStudio" type="text" placeholder="Rosa Lindqvist — design and build, Malmö"></div></div></div>
+      </div>
+      <div class="datagrid">
+        <div class="dcard">
+          <h3>Backup</h3>
+          <p>A JSON file with every project, policy, stage and statement. Keep it somewhere you trust; it opens in any browser you load this page in.</p>
+          <div class="row"><button class="btn primary" id="btnExportJson">Download JSON</button><button class="btn" id="btnImportJson">Import JSON</button><input id="jsonFile" type="file" accept=".json,application/json" class="hide"></div>
+        </div>
+        <div class="dcard">
+          <h3>Register of receipts</h3>
+          <p>One row per project: client, project, policy, AI share, number of stages and tools, statements ticked. Your own record of what you told whom.</p>
+          <div class="row"><button class="btn" id="btnExportCsv">Download CSV</button></div>
+        </div>
+        <div class="dcard">
+          <h3>Saved versions</h3>
+          <p>Save a copy of a project before a big change. Free keeps none; Solo and Agency keep 10 per project and let you put one back.</p>
+          <div class="row"><button class="btn" id="btnSaveVersion">Save a version</button><span class="hint" id="verCount"></span></div>
+        </div>
+        <div class="dcard">
+          <h3>This browser</h3>
+          <p id="storeNote">—</p>
+          <div class="row"><button class="btn danger" id="btnReset">Delete everything in this browser</button></div>
+        </div>
+      </div>
+      <div class="ksec" style="margin-top:14px">
+        <div class="ksec-h"><h2>Versions saved</h2><span class="hint" id="archHint"></span></div>
+        <div class="ksec-b archlist" id="archList"></div>
+      </div>
+    </section>
+
+    <!-- PLAN -->
+    <section id="view-plan" class="hide">
+      <div class="ph">
+        <div><h1>Plan</h1><div class="sub" id="planSub">Free: one project, watermarked PDF.</div></div>
+        <div class="phr"><span class="chip plan free" id="planChip2">Free</span></div>
+      </div>
+      <div class="planbox">
+        <div class="pl"><div class="nm">Free</div><div class="amt">$0</div><div class="per">no card, no expiry</div>
+          <ul><li>One project</li><li>One policy</li><li>Receipt link with a small footer</li><li>Watermarked A4 PDF</li><li>Clause text for all four levels</li><li>JSON backup</li></ul></div>
+        <div class="pl now"><div class="nm">Solo</div><div class="amt">$7 <span>/ month</span></div><div class="per">unlimited projects · cancel any time</div>
+          <ul><li>Everything in Free, unlimited</li><li>No footer, no watermark</li><li>Saved versions, 10 per project</li><li>Register of receipts as CSV</li><li>All four policy levels on every project</li><li>7-day money-back guarantee</li></ul>
+          <button class="btn violet" data-buy="solo">Get Solo — $7/month</button></div>
+        <div class="pl"><div class="nm">Lifetime</div><div class="amt">$12 <span>once</span></div><div class="per">the same as Solo, paid once</div>
+          <ul><li>Unlimited projects, no renewal</li><li>No footer, no watermark</li><li>Versions and CSV</li><li>7-day money-back guarantee</li></ul>
+          <button class="btn primary" data-buy="life">Get Lifetime — $12</button></div>
+        <div class="pl"><div class="nm">Agency</div><div class="amt">$19 <span>/ month</span></div><div class="per">for a studio with several clients</div>
+          <ul><li>Everything in Solo</li><li>Five policies, one per client</li><li>Three stage templates</li><li>Register of receipts grouped by client</li><li>7-day money-back guarantee</li></ul>
+          <button class="btn primary" data-buy="agency">Get Agency — $19/month</button></div>
+      </div>
+      <div class="ksec">
+        <div class="ksec-h"><h2>What the plans actually change</h2><span class="hint">no usage metering, no per-seat maths</span></div>
+        <div class="ksec-b flush"><table class="limtable" id="limTable"></table></div>
+      </div>
+      <div class="ksec">
+        <div class="ksec-h"><h2>Licence</h2><span class="hint">a key from your receipt turns a paid plan on in this browser</span></div>
+        <div class="ksec-b">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <button class="btn primary" id="btnLicense">Enter a licence key</button>
+            <button class="btn" id="btnCheckout">Where to buy</button>
+          </div>
+          <p class="small muted" style="margin:0 0 6px" id="licState">No licence in this browser.</p>
+          <p class="hint">Polar, Gumroad and Payhip each issue a key with the receipt. This static build checks the shape of the key; the provider's record of the purchase is the real one. If a key stops working, write to the address at the bottom and you will get an answer.</p>
+        </div>
+      </div>
+      <div class="ksec">
+        <div class="ksec-h"><h2>Prices, plainly</h2></div>
+        <div class="ksec-b">
+          <p class="small">Solo is $7 a month, or $5 a month with the launch code <b class="mono">EARLYBIRD</b> while that coupon is running. The standard price is on the page next to it; the code is a discount, not a countdown. Lifetime is $12 once, which is less than two months of Solo, because this build costs us nothing to run and a one-off price suits a tool you open when a project ends. Agency is $19 a month for studios that answer to more than one client's AI rules.</p>
+          <p class="small muted" style="margin:0">Prices are in US dollars. Tax is added at checkout by the provider, which is the merchant of record. If a price changes later, anyone already paying keeps the price they signed up at.</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="f">
+  <div class="wrap in">
+    <span>Operated by COREBRIDGE · <a href="mailto:bridgeco31@gmail.com">bridgeco31@gmail.com</a> · email only, no phone support</span>
+    <span>Your projects stay in this browser unless you export them or send a receipt link.</span>
+  </div>
+</footer>
+
+<dialog id="dlg">
+  <div class="dlg-h"><h3 id="dlgTitle"></h3></div>
+  <div class="dlg-b" id="dlgBody"></div>
+  <div class="dlg-f" id="dlgFoot"></div>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script src="receipt.js"></script>
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s);};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
+var STORE='ar_state_v1';
+var PLANS={
+  free:{projects:1,policies:1,archive:0,csv:false,templates:false,branding:true,label:'Free'},
+  solo:{projects:999,policies:1,archive:10,csv:true,templates:false,branding:false,label:'Solo'},
+  life:{projects:999,policies:1,archive:10,csv:true,templates:false,branding:false,label:'Lifetime'},
+  agency:{projects:999,policies:5,archive:10,csv:true,templates:true,branding:false,label:'Agency'}
+};
+var TEMPLATES={
+  writing:[
+    {name:'Research and reading',ai:10,w:1,human:'Read the sources myself and kept the notes a tool cannot make.'},
+    {name:'First draft',ai:55,w:2,human:'Rewrote the opening and every claim, then cut a third of it.'},
+    {name:'Edit and voice pass',ai:5,w:2,human:'Whole pass by hand: rhythm, plain words, the client\'s own phrasing.'},
+    {name:'Final check against the brief',ai:0,w:1,human:'Checked every line against the brief and the style sheet.'}
+  ],
+  design:[
+    {name:'References and direction',ai:25,w:1,human:'Chose the direction by hand; the tool only pulled candidates.'},
+    {name:'Layout and type',ai:30,w:2,human:'Laid out and spaced everything by hand in the design file.'},
+    {name:'Imagery',ai:60,w:1,human:'Generated options, then replaced or retouched the ones that shipped.'},
+    {name:'Final files and handover',ai:0,w:1,human:'Prepared export settings, checked colour and sizes myself.'}
+  ],
+  code:[
+    {name:'Scaffolding and boilerplate',ai:70,w:1,human:'Reviewed the generated setup and rewrote the parts that did not fit.'},
+    {name:'Feature work',ai:35,w:3,human:'Wrote the logic myself with the assistant suggesting small blocks; every block read before use.'},
+    {name:'Tests and review',ai:15,w:1,human:'Wrote the tests for the cases that mattered and ran them locally.'},
+    {name:'Release',ai:0,w:1,human:'Deployed, checked the logs, fixed two things by hand.'}
+  ]
+};
+var ALLATT=['a1','a2','a3','a4','a5'];
+
+/* ---------------- state ---------------- */
+function blankAtt(){var o={};ALLATT.forEach(function(k){o[k]=false;});return o;}
+function blankProject(){
+  return {id:'p'+AR.uid(),client:'',name:'',deliverable:'',start:'',end:'',pid:'',by:'',
+    tools:[],steps:[{name:'',ai:0,w:1,human:''}],att:blankAtt(),note:'',internal:'',log:[],
+    updated:new Date().toISOString()};
+}
+function blankState(){
+  var pol={id:'pol'+AR.uid(),name:'Working policy',level:'disclose',extra:''};
+  return {v:1,license:null,settings:{studio:''},policies:[pol],projects:[],sel:'',archive:[],
+    ui:{view:'projects',q:'',incLog:false,incNote:true,pol:pol.id}};
+}
+var state=blankState();
+
+function normProject(p){
+  p=p||{};
+  var o=blankProject();
+  o.id=p.id||o.id;
+  ['client','name','deliverable','start','end','pid','by','note','internal'].forEach(function(k){o[k]=String(p[k]||'');});
+  o.tools=(p.tools||[]).map(function(t){return {name:String(t.name||''),use:String(t.use||''),delivered:t.delivered||'yes'};});
+  o.steps=(p.steps&&p.steps.length?p.steps:[{name:'',ai:0,w:1,human:''}]).map(function(s){
+    return {name:String(s.name||''),ai:String(s.ai==null?0:s.ai),w:String(s.w==null?1:s.w),human:String(s.human||'')};
+  });
+  o.att=blankAtt();
+  Object.keys(p.att||{}).forEach(function(k){if(ALLATT.indexOf(k)>-1) o.att[k]=!!p.att[k];});
+  o.log=(p.log||[]).map(function(l){return {date:String(l.date||''),tool:String(l.tool||''),what:String(l.what||'')};});
+  o.updated=p.updated||new Date().toISOString();
+  return o;
+}
+function load(){
+  try{
+    var raw=localStorage.getItem(STORE); if(!raw) return false;
+    var o=JSON.parse(raw); if(!o||!Array.isArray(o.projects)) return false;
+    var base=blankState();
+    state=Object.assign(base,o);
+    state.settings=Object.assign({studio:''},o.settings||{});
+    state.ui=Object.assign(base.ui,o.ui||{});
+    state.policies=(o.policies&&o.policies.length?o.policies:[base.policies[0]]).map(function(p){
+      return {id:p.id||('pol'+AR.uid()),name:String(p.name||'Policy'),level:p.level||'disclose',extra:String(p.extra||'')};
+    });
+    state.projects=state.projects.map(normProject);
+    state.archive=Array.isArray(o.archive)?o.archive:[];
+    if(!state.ui.pol||!state.policies.some(function(p){return p.id===state.ui.pol;})) state.ui.pol=state.policies[0].id;
+    if(!state.sel||!state.projects.some(function(p){return p.id===state.sel;})) state.sel=state.projects[0]?state.projects[0].id:'';
+    state.projects.forEach(function(p){ if(!p.pid||!state.policies.some(function(x){return x.id===p.pid;})) p.pid=state.policies[0].id; });
+    return true;
+  }catch(e){return false;}
+}
+var saveT=null;
+function save(){
+  clearTimeout(saveT);
+  saveT=setTimeout(function(){
+    try{localStorage.setItem(STORE,JSON.stringify(state));}
+    catch(e){toast('Could not save: browser storage is full or blocked.');}
+  },90);
+}
+function sel(){return state.projects.filter(function(p){return p.id===state.sel;})[0]||null;}
+function polOf(id){return state.policies.filter(function(p){return p.id===id;})[0]||state.policies[0];}
+function curPolicy(){return polOf(state.ui.pol);}
+function touch(){var p=sel(); if(p) p.updated=new Date().toISOString();}
+
+/* ---------------- entitlement ---------------- */
+function ent(){
+  var l=state.license;
+  if(!l) return {plan:'free'};
+  if(l.kind==='life') return {plan:'life'};
+  if(l.kind==='solo'||l.kind==='agency'){
+    if(l.expiresAt&&new Date(l.expiresAt)>new Date()) return {plan:l.kind};
+    return {plan:'free',expired:true};
+  }
+  return {plan:'free'};
+}
+function lim(){return PLANS[ent().plan]||PLANS.free;}
+
+/* ---------------- view ---------------- */
+function setView(v){state.ui.view=v;render();window.scrollTo(0,0);}
+function render(){
+  var e=ent(),L=PLANS[e.plan];
+  $('#planChip').textContent=L.label+(e.expired?' (expired)':'');
+  $('#planChip').className='chip plan'+(e.plan==='free'?' free':'');
+  $('#planChip2').textContent=L.label+(e.expired?' (expired)':'');
+  $('#planChip2').className='chip plan'+(e.plan==='free'?' free':'');
+  $('#countChip').textContent=state.projects.length+(L.projects===1?' of 1 project':' projects');
+  $('#nProjects').textContent=state.projects.length;
+  $('#projectsSub').textContent=L.projects===1
+    ?'One receipt per project. The free plan holds one.'
+    :'One receipt per project. '+L.label+' holds as many as you send.';
+  $$('nav.tabs button').forEach(function(b){b.classList.toggle('active',b.dataset.view===state.ui.view);});
+  ['projects','receipt','policy','share','clauses','data','plan'].forEach(function(v){$('#view-'+v).classList.toggle('hide',state.ui.view!==v);});
+  renderProjects();
+  renderReceipt();
+  renderPolicy();
+  if(state.ui.view==='share'){renderShareShell();refreshShare();}
+  renderClauses();
+  renderData();
+  renderPlan();
+  save();
+}
+
+/* ---------------- projects ---------------- */
+function summaryOf(p){
+  return AR.stepSummary(p.steps.map(function(s){return {ai:s.ai,w:s.w};}));
+}
+function projectMatches(p,q){
+  if(!q) return true;
+  q=q.toLowerCase();
+  var hay=[p.client,p.name,p.deliverable,p.note,p.internal].join(' ').toLowerCase();
+  if(hay.indexOf(q)>-1) return true;
+  if(p.tools.some(function(t){return (t.name+' '+t.use).toLowerCase().indexOf(q)>-1;})) return true;
+  if(p.steps.some(function(s){return (s.name+' '+s.human).toLowerCase().indexOf(q)>-1;})) return true;
+  return false;
+}
+function renderProjects(){
+  var grid=$('#projectGrid'), q=(state.ui.q||'').trim();
+  if(!state.projects.length){
+    grid.innerHTML='<div class="empty" style="grid-column:1/-1"><h3>No projects yet</h3>'+
+      '<p>A receipt starts with a project: the client, what you delivered, the tools you used and the stages a person touched. Three or four stages is enough.</p>'+
+      '<div class="row"><button class="btn primary" data-new="1">New project</button><button class="btn" data-sample="1">Load the sample project</button></div></div>';
+    return;
+  }
+  var list=state.projects.filter(function(p){return projectMatches(p,q);});
+  if(!list.length){grid.innerHTML='<div class="empty" style="grid-column:1/-1"><p style="margin:0">Nothing matches “'+AR.esc(q)+'”.</p></div>';return;}
+  grid.innerHTML=list.map(function(p){
+    var s=summaryOf(p), pol=polOf(p.pid);
+    return '<article class="pcard" data-open="'+p.id+'">'+
+      '<div class="pc-top"><div class="pc-nm">'+AR.esc(p.name||'Untitled project')+'</div>'+
+        '<div class="pc-cl">'+AR.esc(p.client||'No client yet')+'</div></div>'+
+      '<div class="pc-body">'+
+        '<span class="bandtag b-'+s.band.k+'">'+AR.esc(s.band.label)+'</span>'+
+        '<div class="pc-fig"><b>'+s.ai+'%</b><span>AI-assisted<br>'+s.human+'% by a person</span></div>'+
+        '<div class="pbar"><i class="h" style="width:'+s.human+'%"></i><i class="a" style="width:'+s.ai+'%"></i></div>'+
+        '<div class="pc-meta"><span>'+AR.esc(pol.name)+' · '+AR.esc(AR.level(pol.level).name)+'</span>'+
+          '<span>'+p.steps.length+' stage'+(p.steps.length===1?'':'s')+' · '+p.tools.filter(function(t){return t.name;}).length+' tool'+(p.tools.filter(function(t){return t.name;}).length===1?'':'s')+'</span></div>'+
+      '</div>'+
+      '<div class="pc-foot"><span class="dt">'+AR.esc(p.updated?AR.fmtDate(p.updated):'')+'</span>'+
+        '<div class="acts"><button class="iconbtn" data-dupe="'+p.id+'">Duplicate</button>'+
+        '<button class="iconbtn del" data-del="'+p.id+'">Delete</button></div></div>'+
+    '</article>';
+  }).join('')+'<button class="addcard" data-new="1"><span>+</span>Add a project</button>';
+}
+
+/* ---------------- receipt editor ---------------- */
+function renderReceipt(){
+  var p=sel();
+  if(!p){
+    $('#recBody').classList.add('hide');$('#recEmpty').classList.remove('hide');
+    $('#recEmpty').innerHTML='<div class="empty" style="margin-top:26px"><h3>No project open</h3><p>The receipt, the link and the clauses all work from a project. Create one first.</p><div class="row"><button class="btn primary" data-new="1">New project</button><button class="btn" data-view="projects">See projects</button></div></div>';
+    return;
+  }
+  $('#recEmpty').classList.add('hide');$('#recBody').classList.remove('hide');
+  $('#recName').textContent=p.name||'Untitled project';
+  $('#projSwitch').innerHTML=state.projects.map(function(x){
+    return '<option value="'+x.id+'"'+(x.id===p.id?' selected':'')+'>'+AR.esc(x.name||'Untitled project')+'</option>';}).join('');
+  $('#fClient').value=p.client;$('#fName').value=p.name;$('#fDeliv').value=p.deliverable;
+  $('#fStart').value=p.start;$('#fEnd').value=p.end;$('#fBy').value=p.by;
+  $('#fNote').value=p.note;$('#fInternal').value=p.internal;
+  $('#fPolicy').innerHTML=state.policies.map(function(x){
+    return '<option value="'+x.id+'"'+(x.id===p.pid?' selected':'')+'>'+AR.esc(x.name)+' — '+AR.esc(AR.level(x.level).name)+'</option>';}).join('');
+  renderTools(p);renderSteps(p);renderAtt(p);renderLog(p);updateSummary();
+}
+function renderTools(p){
+  var t=$('#toolTable');
+  if(!p.tools.length){
+    t.innerHTML='<tbody><tr><td style="padding:16px;color:var(--muted-2);font-size:12.5px">No tools listed. If no AI tool was used on this project, say so here with “None” so the receipt shows it.</td></tr></tbody>';
+    return;
+  }
+  var head='<thead><tr><th>Tool</th><th>Used for</th><th style="width:150px">In the delivered file</th><th style="width:44px"></th></tr></thead>';
+  var rows=p.tools.map(function(x,i){
+    return '<tr>'+
+      '<td data-l="Tool"><input type="text" data-a="tools" data-i="'+i+'" data-k="name" value="'+AR.esc(x.name)+'" placeholder="Claude" list="toolList"></td>'+
+      '<td data-l="Used for"><input type="text" data-a="tools" data-i="'+i+'" data-k="use" value="'+AR.esc(x.use)+'" placeholder="First drafts of the body copy"></td>'+
+      '<td data-l="In file"><select data-a="tools" data-i="'+i+'" data-k="delivered">'+
+        ['yes','partly','no'].map(function(v){return '<option value="'+v+'"'+(x.delivered===v?' selected':'')+'>'+({yes:'Yes',partly:'Partly',no:'No'})[v]+'</option>';}).join('')+'</select></td>'+
+      '<td data-l="" class="r"><button class="iconbtn del" data-tdel="'+i+'" title="Remove">✕</button></td>'+
+    '</tr>';
+  }).join('');
+  t.innerHTML=head+'<tbody>'+rows+'</tbody>';
+}
+function renderSteps(p){
+  var t=$('#stepTable');
+  var head='<thead><tr><th>Stage</th><th style="width:88px">AI %</th><th style="width:74px">Weight</th><th>What a person did afterwards</th><th style="width:44px"></th></tr></thead>';
+  var rows=p.steps.map(function(s,i){
+    return '<tr>'+
+      '<td data-l="Stage"><input type="text" data-a="steps" data-i="'+i+'" data-k="name" value="'+AR.esc(s.name)+'" placeholder="First draft" list="stageList"></td>'+
+      '<td data-l="AI %" class="tight"><input type="number" class="num" min="0" max="100" step="5" data-a="steps" data-i="'+i+'" data-k="ai" value="'+AR.esc(s.ai)+'"></td>'+
+      '<td data-l="Weight" class="tight"><input type="number" class="num" min="1" max="9" step="1" data-a="steps" data-i="'+i+'" data-k="w" value="'+AR.esc(s.w)+'"></td>'+
+      '<td data-l="A person"><input type="text" data-a="steps" data-i="'+i+'" data-k="human" value="'+AR.esc(s.human)+'" placeholder="What was changed or checked by hand"></td>'+
+      '<td data-l="" class="r"><button class="iconbtn del" data-sdel="'+i+'" title="Remove">✕</button></td>'+
+    '</tr>';
+  }).join('');
+  t.innerHTML=head+'<tbody>'+rows+'</tbody>';
+}
+function renderAtt(p){
+  $('#attList').innerHTML=AR.ATTEST.map(function(a){
+    return '<label class="att"><input type="checkbox" data-att="'+a.k+'"'+(p.att[a.k]?' checked':'')+'>'+
+      '<span><span class="t">'+AR.esc(a.short)+'</span><span class="d">'+AR.esc(a.long)+'</span></span></label>';
+  }).join('');
+}
+function renderLog(p){
+  var t=$('#logTable');
+  if(!p.log.length){
+    t.innerHTML='<tbody><tr><td style="padding:16px;color:var(--muted-2);font-size:12.5px">No entries. One line per time you used a tool is enough, and it is the part a client can check.</td></tr></tbody>';
+    return;
+  }
+  var head='<thead><tr><th style="width:150px">Date</th><th style="width:180px">Tool</th><th>What it was used for</th><th style="width:44px"></th></tr></thead>';
+  var rows=p.log.map(function(l,i){
+    return '<tr>'+
+      '<td data-l="Date"><input type="date" data-a="log" data-i="'+i+'" data-k="date" value="'+AR.esc(l.date)+'"></td>'+
+      '<td data-l="Tool"><input type="text" data-a="log" data-i="'+i+'" data-k="tool" value="'+AR.esc(l.tool)+'" placeholder="Claude" list="toolList"></td>'+
+      '<td data-l="What"><input type="text" data-a="log" data-i="'+i+'" data-k="what" value="'+AR.esc(l.what)+'" placeholder="Outlined the three sections"></td>'+
+      '<td data-l="" class="r"><button class="iconbtn del" data-ldel="'+i+'" title="Remove">✕</button></td>'+
+    '</tr>';
+  }).join('');
+  t.innerHTML=head+'<tbody>'+rows+'</tbody>';
+}
+function warnInner(w){
+  if(!w.length) return '<h3>Ready to send</h3><p>Nothing is missing from this receipt. Read it once as the client before you paste the link.</p>';
+  return '<h3>'+w.length+' thing'+(w.length===1?'':'s')+' to look at</h3><ul>'+w.map(function(x){return '<li>'+AR.esc(x)+'</li>';}).join('')+'</ul>';
+}
+function updateSummary(){
+  var p=sel(); if(!p) return;
+  var s=summaryOf(p);
+  $('#sumTag').textContent=s.band.label;
+  $('#sumTag').className='bandtag b-'+s.band.k;
+  $('#sumNum').textContent=s.ai+'%';
+  $('#sumH').style.width=s.human+'%';
+  $('#sumA').style.width=s.ai+'%';
+  $('#sumSteps').textContent=s.steps+' stage'+(s.steps===1?'':'s');
+  $('#sumLine').textContent=s.band.line;
+  var w=AR.warnings({client:p.client,name:p.name,deliverable:p.deliverable,steps:p.steps,tools:p.tools,att:p.att});
+  ['#warnBox','#warnBox2'].forEach(function(id){
+    var el=$(id); if(!el) return;
+    el.className='warnbox'+(w.length?'':' ok');
+    el.innerHTML=warnInner(w);
+  });
+}
+
+/* ---------------- policy ---------------- */
+function renderPolicy(){
+  renderPolicyList();
+  renderPolicyClauses();
+  $('#policySub').textContent=state.policies.length+' of '+lim().policies+' polic'+(lim().policies===1?'y':'ies')+' on the '+PLANS[ent().plan].label+' plan. Projects point at one of these.';
+}
+function renderPolicyClauses(){
+  var cur=curPolicy();
+  var c=AR.clauses(cur.level,cur.extra);
+  $('#policyClauses').innerHTML=[
+    ['Contract clause','contract',c.contract],
+    ['Statement of work line','sow',c.sow],
+    ['Proposal sentence','proposal',c.proposal],
+    ['Delivery note','delivery',c.delivery],
+    ['Answer to “did you use AI?”','reply',c.reply],
+    ['Client data line','data',c.data]
+  ].map(function(x){
+    return '<div class="clausegrp" style="box-shadow:none;margin-bottom:9px"><div class="hd"><b>'+x[0]+'</b>'+
+      '<button class="btn sm" data-copytext="'+encodeURIComponent(x[2])+'">Copy</button></div>'+
+      '<div class="tx">'+AR.esc(x[2])+'</div></div>';
+  }).join('');
+}
+function renderPolicyList(){
+  var cur=curPolicy();
+  var host=$('#policyList');
+  host.innerHTML=state.policies.map(function(pol){
+    var L=AR.level(pol.level);
+    var on=pol.id===cur.id;
+    return '<div class="ksec" style="'+(on?'border-color:#9CC9B6':'')+'">'+
+      '<div class="ksec-h"><h2>'+AR.esc(pol.name)+'</h2><span class="hint">'+AR.esc(L.name)+'</span>'+
+        '<div class="acts">'+(on?'<span class="chip plan">selected</span>':'<button class="btn sm" data-polsel="'+pol.id+'">Select</button>')+
+        (state.policies.length>1?'<button class="iconbtn del" data-poldel="'+pol.id+'">Remove</button>':'')+'</div></div>'+
+      '<div class="ksec-b">'+
+        '<div class="fields">'+
+          '<div class="field"><label>Policy name</label><input type="text" data-pol="'+pol.id+'" data-pk="name" value="'+AR.esc(pol.name)+'" placeholder="Default for new clients"></div>'+
+          '<div class="field"><label>Level</label><select data-pol="'+pol.id+'" data-pk="level">'+
+            AR.LEVELS.map(function(l){return '<option value="'+l.k+'"'+(l.k===pol.level?' selected':'')+'>'+AR.esc(l.name)+'</option>';}).join('')+
+          '</select></div>'+
+          '<div class="field wide"><label>One line added to every clause (optional)</label><input type="text" data-pol="'+pol.id+'" data-pk="extra" value="'+AR.esc(pol.extra)+'" placeholder="Client data stays in our own systems; nothing is uploaded."></div>'+
+        '</div>'+
+        '<p class="hint" style="margin:9px 0 0">'+AR.esc(L.short)+'</p>'+
+      '</div></div>';
+  }).join('');
+}
+
+/* ---------------- clauses view ---------------- */
+function renderClauses(){
+  var p=sel();
+  var pol=p?polOf(p.pid):curPolicy();
+  var c=AR.clauses(pol.level,pol.extra);
+  $('#clauseSub').textContent=(p?('For “'+(p.name||'Untitled project')+'”, policy '):'Policy ')+pol.name+' — '+AR.level(pol.level).name;
+  $('#clauseBody').innerHTML=[
+    ['Contract clause','Paste this into the agreement, or into an AI addendum.','contract',c.contract],
+    ['Statement of work line','One line for the SOW or the scope table.','sow',c.sow],
+    ['Proposal sentence','For the “how we work” paragraph.','proposal',c.proposal],
+    ['Delivery note','Goes with the files, next to the receipt link.','delivery',c.delivery],
+    ['Answer to “did you use AI?”','Say it out loud before you write it.','reply',c.reply],
+    ['Client data line','The sentence that answers “where did our files go?”','data',c.data]
+  ].map(function(x){
+    return '<div class="clausegrp"><div class="hd"><div><b>'+x[0]+'</b> <span>'+AR.esc(x[1])+'</span></div>'+
+      '<button class="btn sm" data-copytext="'+encodeURIComponent(x[3])+'">Copy</button></div>'+
+      '<div class="tx">'+AR.esc(x[3])+'</div></div>';
+  }).join('');
+}
+
+/* ---------------- share ---------------- */
+function attString(a){return ALLATT.map(function(k){return a&&a[k]?'1':'0';}).join('');}
+function payloadFor(p){
+  var pol=polOf(p.pid);
+  return {v:1,n:p.name,c:p.client,d:p.deliverable,s:p.start,e:p.end,lv:pol.level,
+    by:p.by||state.settings.studio||'',
+    at:new Date().toISOString(),
+    t:p.tools.filter(function(t){return t.name||t.use;}).map(function(t){return [t.name,t.use,t.delivered];}),
+    st:p.steps.filter(function(s){return s.name||Number(s.ai)>0||s.human;}).map(function(s){return [s.name,String(s.ai),String(s.w),s.human];}),
+    a:attString(p.att),
+    g:state.ui.incLog?p.log.filter(function(l){return l.what||l.tool;}).map(function(l){return [l.date,l.tool,l.what];}):[],
+    note:state.ui.incNote?p.note:'',
+    bf:lim().branding?1:0};
+}
+var shareToken=0;
+function renderShareShell(){
+  var p=sel();
+  if(!p){
+    $('#shareBody').classList.add('hide');$('#shareEmpty').classList.remove('hide');
+    $('#shareEmpty').innerHTML='<div class="empty" style="margin-top:26px"><h3>No receipt to share yet</h3><p>A link is built from a project. Create one, then come back.</p><div class="row"><button class="btn primary" data-new="1">New project</button></div></div>';
+    return;
+  }
+  $('#shareEmpty').classList.add('hide');$('#shareBody').classList.remove('hide');
+  $('#incLog').checked=!!state.ui.incLog;
+  $('#incNote').checked=state.ui.incNote!==false;
+  var L=lim();
+  $('#shareBanner').innerHTML=L.branding
+    ? '<div class="banner free"><span>The free plan adds a small “Made with AI Receipt · free plan” line to the receipt and a watermark to the PDF.</span><button class="btn sm" data-buy="solo">See Solo</button></div>'
+    : '<div class="banner" style="background:var(--ok-soft);border:1px solid #CBE0D6;color:#14523F"><span>'+PLANS[ent().plan].label+': no footer line on the receipt and the PDF prints clean.</span></div>';
+}
+function refreshShare(){
+  var p=sel(); if(!p) return;
+  var token=++shareToken;
+  AR.encode(payloadFor(p)).then(function(code){
+    if(token!==shareToken) return;
+    var base;
+    try{base=new URL('share.html',location.href).href;}catch(e){base='share.html';}
+    var fr=$('#shareFrame'); if(fr){var want='share.html#_'+token+'#'+code; if(fr.dataset.want!==want){fr.dataset.want=want;fr.src='share.html?_='+token+'#'+code;}}
+    var url=base+'#'+code;
+    var inp=$('#shareLink'); if(inp) inp.value=url;
+    var meta=$('#linkMeta');
+    if(meta){
+      if(location.protocol==='file:'){
+        meta.textContent='This page is open from a file, so the link only works on this computer. Put the folder on a web host before you send a receipt.';
+      }else{
+        meta.textContent=url.length.toLocaleString('en-GB')+' characters · '+(code[0]==='z'?'compressed':'plain')+
+          (url.length>2400?' — long. Some chat apps cut long links; send the PDF instead.':' — fine for email, chat and a QR code.');
+      }
+    }
+  }).catch(function(){$('#linkMeta').textContent='Could not build the link in this browser.';});
+}
+
+/* ---------------- data ---------------- */
+function renderData(){
+  $('#fStudio').value=state.settings.studio||'';
+  var size=0; try{size=(localStorage.getItem(STORE)||'').length;}catch(e){}
+  $('#storeNote').textContent='Clearing site data, or using a private window, removes your projects. Export the JSON first if you are moving machines. '+(size/1024).toFixed(1)+' KB used.';
+  var L=lim(), n=state.archive.length;
+  $('#verCount').textContent=L.archive?n+' of '+L.archive+' saved':'Solo and above';
+  $('#archHint').textContent=L.archive?(n+' saved · '+L.archive+' allowed'):'Free keeps none';
+  $('#btnSaveVersion').disabled=!L.archive;
+  $('#archList').innerHTML=n?state.archive.map(function(a){
+    return '<div class="it"><span class="nm">'+AR.esc(a.projectName||'Untitled')+' — '+AR.esc(a.client||'')+'</span><span class="dt">'+AR.esc(AR.fmtDateTime(a.at))+'</span>'+
+      '<button class="btn sm" data-archrestore="'+a.id+'">Restore</button><button class="iconbtn del" data-archdel="'+a.id+'">✕</button></div>';
+  }).join(''):'<div class="tiny muted">Nothing saved yet. Save a version before a big change so you can put it back.</div>';
+}
+function renderPlan(){
+  var e=ent(),L=PLANS[e.plan];
+  $('#planSub').textContent=e.plan==='free'
+    ?(e.expired?'Your licence has expired; this browser is back on the free plan.':'Free: one project, one policy, watermarked PDF.')
+    :L.label+': unlimited projects, '+L.policies+' polic'+(L.policies===1?'y':'ies')+', no footer on the receipt, clean PDF.';
+  var lic=state.license;
+  $('#licState').textContent=lic?('Licence '+lic.key+' · '+(lic.kind==='life'?'lifetime':'expires '+AR.fmtDate(lic.expiresAt))):'No licence in this browser.';
+  var rows=[
+    ['Projects','1','Unlimited','Unlimited','Unlimited'],
+    ['Policies','1','1','1','5'],
+    ['All four policy levels','Yes','Yes','Yes','Yes'],
+    ['Receipt link','Yes, with footer','Yes, no footer','Yes, no footer','Yes, no footer'],
+    ['A4 PDF','Watermarked','Clean','Clean','Clean'],
+    ['Saved versions','—','10 per project','10 per project','10 per project'],
+    ['Register CSV','—','Yes','Yes','Yes, sorted by client'],
+    ['Stage templates','—','—','—','3'],
+    ['JSON backup','Yes','Yes','Yes','Yes']
+  ];
+  $('#limTable').innerHTML='<thead><tr><th></th><th>Free</th><th>Solo</th><th>Lifetime</th><th>Agency</th></tr></thead><tbody>'+
+    rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td></tr>';}).join('')+'</tbody>';
+}
+
+/* ---------------- dialogs + toast ---------------- */
+var tT=null;
+function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(function(){t.classList.remove('show');},2400);}
+function openDialog(title,body,actions){
+  $('#dlgTitle').textContent=title;$('#dlgBody').innerHTML=body;
+  var f=$('#dlgFoot');f.innerHTML='';
+  (actions||[{label:'Close',cls:'primary',fn:closeDialog}]).forEach(function(a){
+    var b=document.createElement('button');b.className='btn '+(a.cls||'');b.textContent=a.label;
+    b.addEventListener('click',a.fn);f.appendChild(b);
+  });
+  if(!$('#dlg').open) $('#dlg').showModal();
+}
+function closeDialog(){if($('#dlg').open)$('#dlg').close();}
+
+function copyText(text,msg){
+  var done=function(ok){toast(ok?(msg||'Copied'):'Copy was blocked — select the text instead.');};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){done(true);},function(){legacy();});}
+  else legacy();
+  function legacy(){
+    try{var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.top='-1000px';document.body.appendChild(ta);ta.select();var ok=document.execCommand('copy');ta.remove();done(!!ok);}
+    catch(e){done(false);}
+  }
+}
+
+/* ---------------- sample ---------------- */
+function sampleProject(){
+  var pol=state.policies[0];
+  return normProject({
+    client:'Northwind Coffee',name:'Spring menu landing page',
+    deliverable:'One landing page: copy, layout, and the built page handed over in the client\'s CMS',
+    start:'2026-11-24',end:'2026-12-12',pid:pol.id,
+    by:state.settings.studio||'Rosa Lindqvist — design and build',
+    tools:[
+      {name:'Claude',use:'Outlining the page and a first pass at the copy',delivered:'partly'},
+      {name:'Midjourney',use:'Moodboard for the layout, not used in the delivery',delivered:'no'},
+      {name:'GitHub Copilot',use:'Small CSS and JS blocks in the build',delivered:'yes'}
+    ],
+    steps:[
+      {name:'Structure and brief reading',ai:10,w:1,human:'Read the brief and the old page myself; used the tool to list sections I then cut.'},
+      {name:'First copy draft',ai:55,w:2,human:'Rewrote the opening, all three product lines and every claim; cut a third.'},
+      {name:'Layout and build',ai:25,w:2,human:'Laid out by hand; the assistant suggested small blocks, each read and changed.'},
+      {name:'Final review and handover',ai:0,w:2,human:'Checked every line against the menu, tested on two phones, handed over.'}
+    ],
+    att:{a1:true,a2:true,a3:true,a4:true,a5:true},
+    note:'The menu prices came from the client\'s own sheet. Nothing on this page was generated and shipped without a person reading it against that sheet.',
+    internal:'Client asked about AI twice, once on the kickoff call. Send the link with the delivery note next time.',
+    log:[
+      {date:'2026-11-25',tool:'Claude',what:'Outlined the page sections from the brief.'},
+      {date:'2026-11-27',tool:'Midjourney',what:'Six moodboard options for the layout.'},
+      {date:'2026-12-03',tool:'GitHub Copilot',what:'Two CSS blocks and a form handler.'}
+    ]
+  });
+}
+
+/* ---------------- actions ---------------- */
+document.addEventListener('click',function(ev){
+  var t=ev.target;
+  var b=t.closest('[data-view]');
+  if(b&&(b.classList.contains('back')||(b.tagName==='BUTTON'&&b.dataset.view))){setView(b.dataset.view);return;}
+  if(t.closest('nav.tabs button')){setView(t.closest('nav.tabs button').dataset.view);return;}
+
+  var dup=t.closest('[data-dupe]');
+  if(dup){duplicate(dup.dataset.dupe);return;}
+  var del=t.closest('[data-del]');
+  if(del){askDelete(del.dataset.del);return;}
+  var open=t.closest('[data-open]');
+  if(open){state.sel=open.dataset.open;setView('receipt');return;}
+
+  if(t.closest('[data-new]')){newProject();return;}
+  if(t.closest('[data-sample]')){addSample(false);return;}
+
+  if(t.closest('#btnNew')){newProject();return;}
+  if(t.closest('#btnSample')){addSample(true);return;}
+  if(t.closest('#btnAddTool')){var p=sel();p.tools.push({name:'',use:'',delivered:'yes'});renderTools(p);touch();save();updateSummary();return;}
+  if(t.closest('#btnAddStep')){var p2=sel();p2.steps.push({name:'',ai:0,w:1,human:''});renderSteps(p2);touch();save();updateSummary();return;}
+  if(t.closest('#btnAddLog')){var p3=sel();p3.log.push({date:new Date().toISOString().slice(0,10),tool:'',what:''});renderLog(p3);touch();save();return;}
+  if(t.closest('#btnTemplate')){openTemplates();return;}
+
+  var tdel=t.closest('[data-tdel]');
+  if(tdel){var pp=sel();pp.tools.splice(+tdel.dataset.tdel,1);renderTools(pp);touch();save();updateSummary();return;}
+  var sdel=t.closest('[data-sdel]');
+  if(sdel){var ps=sel();if(ps.steps.length>1){ps.steps.splice(+sdel.dataset.sdel,1);renderSteps(ps);touch();save();updateSummary();}else{toast('A receipt needs at least one stage.');}return;}
+  var ldel=t.closest('[data-ldel]');
+  if(ldel){var pl=sel();pl.log.splice(+ldel.dataset.ldel,1);renderLog(pl);touch();save();return;}
+
+  var polsel=t.closest('[data-polsel]');
+  if(polsel){state.ui.pol=polsel.dataset.polsel;render();return;}
+  var poldel=t.closest('[data-poldel]');
+  if(poldel){askDeletePolicy(poldel.dataset.poldel);return;}
+  if(t.closest('#btnNewPolicy')){newPolicy();return;}
+
+  var ct=t.closest('[data-copytext]');
+  if(ct){copyText(decodeURIComponent(ct.dataset.copytext));return;}
+  if(t.closest('#btnCopyAll')){
+    var p4=sel(),pol=p4?polOf(p4.pid):curPolicy(),c=AR.clauses(pol.level,pol.extra);
+    copyText(['AI use — '+pol.name+' ('+AR.level(pol.level).name+')',
+      '', 'Contract', c.contract, '', 'Statement of work', c.sow, '', 'Proposal', c.proposal,
+      '', 'Delivery note', c.delivery, '', 'If asked “did you use AI?”', c.reply, '', 'Client data', c.data].join('\n'),'All clauses copied');
+    return;
+  }
+
+  if(t.closest('#btnCopyLink')){copyText($('#shareLink').value,'Link copied');return;}
+  if(t.closest('#btnOpen')){openReceipt(false);return;}
+  if(t.closest('#btnPrint')){openReceipt(true);return;}
+
+  if(t.closest('#btnSaveVersion')){saveVersion();return;}
+  var ar=t.closest('[data-archrestore]');
+  if(ar){askRestore(ar.dataset.archrestore);return;}
+  var ad=t.closest('[data-archdel]');
+  if(ad){state.archive=state.archive.filter(function(a){return a.id!==ad.dataset.archdel;});renderData();save();return;}
+
+  if(t.closest('#btnExportJson')){exportJson();return;}
+  if(t.closest('#btnImportJson')){$('#jsonFile').click();return;}
+  if(t.closest('#btnExportCsv')){exportCsv();return;}
+  if(t.closest('#btnReset')){askReset();return;}
+
+  if(t.closest('#btnLicense')){askLicence();return;}
+  if(t.closest('#btnCheckout')){openDialog('Where to buy',checkoutBody(),[{label:'Close',cls:'ghost',fn:closeDialog},{label:'Write to reserve',cls:'violet',fn:reserveByEmail}]);return;}
+  var buy=t.closest('[data-buy]');
+  if(buy){buyDialog(buy.dataset.buy);return;}
+});
+$('#dlg').addEventListener('click',function(e){if(e.target===$('#dlg'))closeDialog();});
+
+/* receipt field edits */
+$('#view-receipt').addEventListener('input',function(ev){
+  var el=ev.target, p=sel(); if(!p) return;
+  if(el.dataset.f!==undefined){
+    p[el.dataset.f]=el.value;
+    if(el.dataset.f==='name') $('#recName').textContent=el.value||'Untitled project';
+    touch();updateSummary();save();return;
+  }
+  if(el.dataset.a){
+    var arr=p[el.dataset.a], i=+el.dataset.i, k=el.dataset.k;
+    if(!arr||!arr[i]) return;
+    arr[i][k]=el.value;
+    touch();updateSummary();save();
+  }
+});
+$('#view-receipt').addEventListener('change',function(ev){
+  var el=ev.target, p=sel(); if(!p) return;
+  if(el.dataset.att){p.att[el.dataset.att]=el.checked;touch();updateSummary();save();return;}
+  if(el.dataset.a==='tools'&&el.dataset.k==='delivered'){p.tools[+el.dataset.i].delivered=el.value;touch();save();return;}
+  if(el.dataset.f==='pid'){p.pid=el.value;touch();save();}
+});
+$('#projSwitch').addEventListener('change',function(){state.sel=this.value;render();});
+$('#pSearch').addEventListener('input',function(){state.ui.q=this.value;renderProjects();save();});
+$('#fStudio').addEventListener('input',function(){state.settings.studio=this.value;save();});
+$('#incLog').addEventListener('change',function(){state.ui.incLog=this.checked;save();refreshShare();});
+$('#incNote').addEventListener('change',function(){state.ui.incNote=this.checked;save();refreshShare();});
+$('#view-policy').addEventListener('input',function(ev){
+  var el=ev.target;
+  if(!el.dataset.pol) return;
+  var pol=polOf(el.dataset.pol); if(!pol) return;
+  pol[el.dataset.pk]=el.value;
+  renderPolicyClauses();save();renderClauses();
+});
+$('#view-policy').addEventListener('change',function(ev){
+  var el=ev.target;
+  if(el.dataset.pk==='level'){var pol=polOf(el.dataset.pol);pol.level=el.value;renderPolicyList();renderPolicyClauses();save();renderClauses();}
+});
+$('#jsonFile').addEventListener('change',function(){
+  var f=this.files&&this.files[0]; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var o=JSON.parse(r.result);
+      if(!o||!Array.isArray(o.projects)) throw new Error('not a backup');
+      openDialog('Replace what is in this browser?',
+        '<p>The file holds <b>'+o.projects.length+' project'+(o.projects.length===1?'':'s')+'</b>'+(o.policies?' and '+o.policies.length+' polic'+(o.policies.length===1?'y':'ies'):'')+'. Importing replaces everything in this browser.</p>',
+        [{label:'Cancel',cls:'ghost',fn:closeDialog},
+         {label:'Replace',cls:'primary',fn:function(){
+            state.projects=o.projects.map(normProject);
+            if(o.policies&&o.policies.length) state.policies=o.policies.map(function(p){return {id:p.id||('pol'+AR.uid()),name:p.name||'Policy',level:p.level||'disclose',extra:p.extra||''};});
+            state.settings.studio=o.settings&&o.settings.studio||state.settings.studio;
+            state.archive=Array.isArray(o.archive)?o.archive:[];
+            state.projects.forEach(function(p){ if(!p.pid) p.pid=state.policies[0].id; });
+            state.sel=state.projects[0]?state.projects[0].id:'';
+            state.ui.pol=state.policies[0].id;
+            closeDialog();render();toast('Backup restored');
+         }}]);
+    }catch(e){toast('That file is not an AI Receipt backup.');}
+    $('#jsonFile').value='';
+  };
+  r.readAsText(f);
+});
+
+/* ---------------- projects actions ---------------- */
+function atCap(){return state.projects.length>=lim().projects;}
+function paywallNow(){
+  openDialog('The free plan holds one project',
+    '<p>You already have your free project. A second receipt is where Solo starts.</p>'+
+    '<p><b>Solo — $7 a month</b> (or $5 with the code <b>EARLYBIRD</b> while the coupon runs): unlimited projects, no footer on the receipt, a clean A4 PDF, 10 saved versions per project and the register as CSV.</p>'+
+    '<p><b>Lifetime — $12 once</b> is the same, paid once.</p><p>7 days to ask for the money back, no reason needed.</p>',
+    [{label:'Not now',cls:'ghost',fn:closeDialog},
+     {label:'See plans',cls:'violet',fn:function(){closeDialog();setView('plan');}}]);
+}
+function newProject(){
+  if(atCap()){paywallNow();return;}
+  var p=blankProject(); p.pid=state.policies[0].id; p.by=state.settings.studio||'';
+  state.projects.unshift(p); state.sel=p.id; render(); setView('receipt');
+}
+function addSample(goThere){
+  var s=sampleProject();
+  var existing=state.projects.filter(function(p){return p.name===s.name&&p.client===s.client;});
+  if(existing.length){state.sel=existing[0].id;setView('receipt');toast('The sample project is already here.');return;}
+  if(atCap()){
+    openDialog('The free plan holds one project',
+      '<p>This browser already has its free project, so the sample will not be added.</p><p>Export what you have as JSON if you want to keep it, or move to Solo for unlimited projects.</p>',
+      [{label:'Close',cls:'ghost',fn:closeDialog},{label:'See plans',cls:'violet',fn:function(){closeDialog();setView('plan');}}]);
+    return;
+  }
+  state.projects.unshift(s); state.sel=s.id; render();
+  if(goThere) setView('receipt');
+}
+function duplicate(id){
+  if(atCap()){paywallNow();return;}
+  var src=state.projects.filter(function(p){return p.id===id;})[0]; if(!src) return;
+  var c=normProject(JSON.parse(JSON.stringify(src)));
+  c.id='p'+AR.uid(); c.name=(src.name||'Untitled project')+' (copy)'; c.updated=new Date().toISOString();
+  state.projects.unshift(c);state.sel=c.id;render();toast('Duplicated');
+}
+function askDelete(id){
+  var p=state.projects.filter(function(x){return x.id===id;})[0]; if(!p) return;
+  openDialog('Delete this project?',
+    '<p><b>'+AR.esc(p.name||'Untitled project')+'</b> and its receipt will be removed from this browser. A link you already sent keeps working — it is a snapshot and cannot be recalled.</p>',
+    [{label:'Cancel',cls:'ghost',fn:closeDialog},
+     {label:'Delete',cls:'primary',fn:function(){
+        state.projects=state.projects.filter(function(x){return x.id!==id;});
+        if(state.sel===id) state.sel=state.projects[0]?state.projects[0].id:'';
+        closeDialog();render();toast('Project deleted');
+     }}]);
+}
+
+/* ---------------- templates ---------------- */
+function openTemplates(){
+  var L=lim();
+  if(!L.templates){
+    openDialog('Stage templates are on Agency',
+      '<p>A template fills the stage table with a set of stages and sensible starting numbers, so you are not typing the same four rows for every project.</p>'+
+      '<p><b>Agency — $19 a month</b> adds three templates, five policies and a register grouped by client. Everything you have on Solo stays as it is.</p>',
+      [{label:'Not now',cls:'ghost',fn:closeDialog},
+       {label:'See plans',cls:'violet',fn:function(){closeDialog();setView('plan');}},
+       {label:'Use a template once',cls:'primary',fn:function(){
+          closeDialog();
+          openDialog('Pick a template',
+            '<p>One use, to see whether the shape fits your work. Agency keeps them.</p>',
+            Object.keys(TEMPLATES).map(function(k){return {label:k[0].toUpperCase()+k.slice(1),cls:'primary',fn:function(){applyTemplate(k);}};})
+              .concat([{label:'Cancel',cls:'ghost',fn:closeDialog}]));
+       }}]);
+    return;
+  }
+  openDialog('Pick a template','<p>This replaces the stage table on the open project. Statements and tools are left alone.</p>',
+    Object.keys(TEMPLATES).map(function(k){return {label:k[0].toUpperCase()+k.slice(1),cls:'primary',fn:function(){applyTemplate(k);}};})
+      .concat([{label:'Cancel',cls:'ghost',fn:closeDialog}]));
+}
+function applyTemplate(k){
+  var p=sel(); if(!p) return;
+  p.steps=TEMPLATES[k].map(function(s){return {name:s.name,ai:String(s.ai),w:String(s.w),human:s.human};});
+  closeDialog();renderSteps(p);touch();updateSummary();save();toast('Template applied');
+}
+
+/* ---------------- policies ---------------- */
+function newPolicy(){
+  if(state.policies.length>=lim().policies){
+    openDialog('One policy on this plan',
+      '<p>The '+PLANS[ent().plan].label+' plan holds '+lim().policies+' polic'+(lim().policies===1?'y':'ies')+'. <b>Agency — $19 a month</b> holds five, so a studio can keep a different position for each client.</p>',
+      [{label:'Not now',cls:'ghost',fn:closeDialog},{label:'See plans',cls:'violet',fn:function(){closeDialog();setView('plan');}}]);
+    return;
+  }
+  var pol={id:'pol'+AR.uid(),name:'Policy '+(state.policies.length+1),level:'disclose',extra:''};
+  state.policies.push(pol);state.ui.pol=pol.id;render();toast('Policy added');
+}
+function askDeletePolicy(id){
+  if(state.policies.length<2){toast('At least one policy has to stay.');return;}
+  var pol=polOf(id);
+  var used=state.projects.filter(function(p){return p.pid===id;}).length;
+  openDialog('Remove this policy?',
+    '<p><b>'+AR.esc(pol.name)+'</b>'+(used?' is used by '+used+' project'+(used===1?'':'s')+', which will move to the first policy.':' is not used by any project.')+'</p>',
+    [{label:'Cancel',cls:'ghost',fn:closeDialog},
+     {label:'Remove',cls:'primary',fn:function(){
+        state.policies=state.policies.filter(function(x){return x.id!==id;});
+        var first=state.policies[0].id;
+        state.projects.forEach(function(p){if(p.pid===id)p.pid=first;});
+        if(state.ui.pol===id) state.ui.pol=first;
+        closeDialog();render();
+     }}]);
+}
+
+/* ---------------- versions ---------------- */
+function saveVersion(){
+  var p=sel(); if(!p){toast('Open a project first.');return;}
+  var L=lim();
+  if(!L.archive){
+    openDialog('Saved versions are on Solo',
+      '<p>Solo keeps 10 saved copies per project, so you can put a receipt back the way it was before a client asked for a change.</p>',
+      [{label:'Close',cls:'ghost',fn:closeDialog},{label:'See plans',cls:'violet',fn:function(){closeDialog();setView('plan');}}]);
+    return;
+  }
+  var mine=state.archive.filter(function(a){return a.pid===p.id;});
+  state.archive.unshift({id:'v'+AR.uid(),at:new Date().toISOString(),pid:p.id,projectName:p.name,client:p.client,data:JSON.parse(JSON.stringify(p))});
+  if(mine.length>=L.archive){
+    var drop=state.archive.filter(function(a){return a.pid===p.id;}).slice(-1)[0];
+    state.archive=state.archive.filter(function(a){return a.id!==drop.id;});
+  }
+  renderData();save();toast('Version saved');
+}
+function askRestore(id){
+  var v=state.archive.filter(function(a){return a.id===id;})[0]; if(!v) return;
+  openDialog('Put this version back?',
+    '<p>'+AR.esc(v.projectName||'Untitled')+' as it was on '+AR.esc(AR.fmtDateTime(v.at))+'. The current version is replaced.</p>',
+    [{label:'Cancel',cls:'ghost',fn:closeDialog},
+     {label:'Restore',cls:'primary',fn:function(){
+        var cur=state.projects.filter(function(p){return p.id===v.pid;})[0];
+        var restored=normProject(JSON.parse(JSON.stringify(v.data)));
+        restored.id=v.pid;
+        if(cur){state.projects=state.projects.map(function(p){return p.id===v.pid?restored:p;});}
+        else state.projects.unshift(restored);
+        state.sel=v.pid;closeDialog();render();toast('Version restored');
+     }}]);
+}
+
+/* ---------------- export ---------------- */
+function download(name,text,type){
+  var blob=new Blob([text],{type:type||'text/plain;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);
+}
+function exportJson(){
+  var out={app:'aireceipt',version:1,exportedAt:new Date().toISOString(),settings:state.settings,
+    policies:state.policies,projects:state.projects,archive:state.archive};
+  download('ai-receipt-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(out,null,2),'application/json');
+  toast('Backup downloaded');
+}
+function csvCell(v){
+  var s=String(v==null?'':v);
+  return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+}
+function exportCsv(){
+  var L=lim();
+  if(!L.csv){
+    openDialog('The register is on Solo',
+      '<p>A CSV of every receipt: client, project, policy, AI share, stages, tools and statements. Useful at the end of a year, or when a client asks what you told them.</p>',
+      [{label:'Close',cls:'ghost',fn:closeDialog},{label:'See plans',cls:'violet',fn:function(){closeDialog();setView('plan');}}]);
+    return;
+  }
+  var head=['client','project','policy','policy_level','ai_share','human_share','stages','tools','delivered_on','statements_ticked','included_log'];
+  var rows=state.projects.slice().sort(function(a,b){return String(a.client||'').localeCompare(String(b.client||''))||String(a.name||'').localeCompare(String(b.name||''));}).map(function(p){
+    var s=summaryOf(p),pol=polOf(p.pid);
+    return [p.client,p.name,pol.name,AR.level(pol.level).name,s.ai+'%',s.human+'%',
+      p.steps.filter(function(x){return x.name;}).length,
+      p.tools.filter(function(t){return t.name;}).join(' | '),
+      p.end,ALLATT.filter(function(k){return p.att[k];}).length+' of 5',
+      p.log.length].map(csvCell).join(',');
+  });
+  download('ai-receipt-register-'+new Date().toISOString().slice(0,10)+'.csv',[head.join(',')].concat(rows).join('\n'),'text/csv;charset=utf-8');
+  toast('Register downloaded');
+}
+function askReset(){
+  openDialog('Delete everything in this browser?',
+    '<p>Every project, policy and saved version goes. Export the JSON first if you might want any of it back.</p>',
+    [{label:'Cancel',cls:'ghost',fn:closeDialog},
+     {label:'Delete all',cls:'primary',fn:function(){
+        try{localStorage.removeItem(STORE);localStorage.removeItem('ar_ack');}catch(e){}
+        state=blankState();closeDialog();render();toast('Everything deleted');
+     }}]);
+}
+
+/* ---------------- licence + checkout ---------------- */
+var CHECKOUT={polar:{solo:'',life:'',agency:''},gumroad:{solo:'',life:'',agency:''},payhip:{solo:'',life:'',agency:''}};
+var KEYRE=/^AR-(SOLO|LIFE|AGCY)-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
+function askLicence(){
+  openDialog('Enter a licence key',
+    '<p>Paste the key from your receipt.</p><input id="licBox" type="text" placeholder="AR-SOLO-XXXX-XXXX" autocomplete="off" spellcheck="false">'+
+    '<p class="hint" style="margin-top:8px">Solo and Agency keys run for 90 days from the day they are entered and are renewed with each payment. Lifetime keys do not expire.</p>',
+    [{label:'Cancel',cls:'ghost',fn:closeDialog},
+     {label:'Turn it on',cls:'primary',fn:function(){
+        var key=($('#licBox').value||'').trim().toUpperCase();
+        if(!KEYRE.test(key)){toast('That does not look like a key from a receipt.');return;}
+        var kind=key.split('-')[1]==='LIFE'?'life':(key.split('-')[1]==='AGCY'?'agency':'solo');
+        state.license={key:key,kind:kind,expiresAt:kind==='life'?'':new Date(Date.now()+90*864e5).toISOString()};
+        closeDialog();render();toast('Licence accepted: '+PLANS[ent().plan].label);
+     }}]);
+}
+function checkoutBody(){
+  return '<ul><li><b>Solo — $7 a month</b> ($5 with the code <b>EARLYBIRD</b> while the coupon runs): unlimited projects, no footer, clean PDF, versions, CSV register.</li>'+
+    '<li><b>Lifetime — $12 once</b>: the same, paid once.</li>'+
+    '<li><b>Agency — $19 a month</b>: five policies, three stage templates, register grouped by client.</li>'+
+    '<li>7 days to ask for the money back, no reason needed. Polar is the merchant of record; Gumroad and Payhip also sell it.</li></ul>';
+}
+function reserveByEmail(){
+  location.href='mailto:bridgeco31@gmail.com?subject='+encodeURIComponent('AI Receipt — reservation')+'&body='+encodeURIComponent('Plan: \nName: \n');
+}
+function buyDialog(kind){
+  var titles={solo:'Solo — $7 a month',life:'Lifetime — $12 once',agency:'Agency — $19 a month'};
+  var bodies={
+    solo:'<p><b>Unlimited projects, a clean PDF, no footer on the receipt.</b> Cancel any time from the receipt; it runs to the end of the paid month.</p>',
+    life:'<p><b>The same as Solo, paid once.</b> Unlimited projects, clean PDF, no footer, versions and CSV. No renewal.</p>',
+    agency:'<p><b>For a studio with several clients.</b> Five policies, three stage templates and the register sorted by client. Everything in Solo.</p>'
+  };
+  openDialog(titles[kind],bodies[kind]+checkoutBody(),
+    [{label:'Close',cls:'ghost',fn:closeDialog},
+     {label:'Polar',cls:'violet',fn:function(){goCheckout('polar',kind);}},
+     {label:'Gumroad',cls:'primary',fn:function(){goCheckout('gumroad',kind);}},
+     {label:'Payhip',cls:'primary',fn:function(){goCheckout('payhip',kind);}}]);
+}
+function goCheckout(provider,kind){
+  var url=(CHECKOUT[provider]||{})[kind];
+  if(url){window.open(url,'_blank','noopener');return;}
+  openDialog('Checkout is not connected yet',
+    '<p>The '+AR.esc(provider)+' link has not been pasted into this build. Nothing is charged here.</p>'+
+    '<p>Write to <b>bridgeco31@gmail.com</b> with the plan you want and you will get a payment link and a licence key.</p>',
+    [{label:'Close',cls:'ghost',fn:closeDialog},{label:'Write to reserve',cls:'violet',fn:reserveByEmail}]);
+}
+function openReceipt(print){
+  var v=$('#shareLink').value; if(!v){toast('The link is still being built.');return;}
+  window.open(print?v.replace('share.html#','share.html?print=1#'):v,'_blank','noopener');
+}
+
+/* ---------------- boot ---------------- */
+function boot(){
+  var q=location.search;
+  if(/[?&]reset=1/.test(q)){try{localStorage.removeItem(STORE);}catch(e){} state=blankState();}
+  else load();
+  if(/[?&]sample=1/.test(q)){ addSample(false); }
+  if(!state.projects.length&&state.policies.length) {}
+  var m=q.match(/[?&]view=([a-z]+)/);
+  if(m&&['projects','receipt','policy','share','clauses','data','plan'].indexOf(m[1])>-1) state.ui.view=m[1];
+  render();
+}
+boot();
+
+window.ARApp={
+  state:function(){return state;},
+  version:'1.0',
+  sample:sampleProject
+};
+})();
+</script>
+</body>
+</html>
