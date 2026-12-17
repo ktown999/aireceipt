@@ -694,8 +694,7 @@ dialog::backdrop{background:rgba(17,23,15,.44)}
     </div>
 
     <div class="assure">
-      <span id="assureLive" style="display:none"><b>Polar</b> is the merchant of record: cards, tax receipts, refunds.</span>
-      <span id="assureSetup"><b>Checkout is not connected yet</b> — nothing on this page can charge a card. Payment through Polar, Gumroad or Payhip opens after setup; until then write to <a href="mailto:bridgeco31@gmail.com?subject=AI%20Receipt%20reservation">bridgeco31@gmail.com</a> with the plan you want.</span>
+      <span id="assureLive"><b>Polar</b> is the merchant of record: cards, tax receipts, refunds.</span>
       <span><b>7 days, no reason asked</b> — reply to the receipt.</span>
       <span>Prices may change; anyone already paying keeps their price.</span>
     </div>
@@ -780,11 +779,10 @@ dialog::backdrop{background:rgba(17,23,15,.44)}
 (function(){
 "use strict";
 var $=function(s){return document.querySelector(s);};
-var CHECKOUT={polar:{solo:'https://buy.polar.sh/polar_cl_3KD3KXYwSFn1ApMvFM6KEB5niwAeVRuucawbE4Z9tt3',life:'https://buy.polar.sh/polar_cl_G9gTqERdAx9jqGr1K3Nfm6JnrfgmVAaFfIa7I47glLu',agency:'https://buy.polar.sh/polar_cl_qSG1EUrSfjaWRGJtqamRMghBBspaHgbCXPjY52nwp4w'},gumroad:{solo:'',life:'',agency:''},payhip:{solo:'',life:'',agency:''}};  /* all three Polar slots are live (checked 18 Dec 2026): Solo $7/mo, Lifetime $12 once, Agency $19/mo */
+var CHECKOUT={polar:{solo:'https://buy.polar.sh/polar_cl_3KD3KXYwSFn1ApMvFM6KEB5niwAeVRuucawbE4Z9tt3',life:'https://buy.polar.sh/polar_cl_G9gTqERdAx9jqGr1K3Nfm6JnrfgmVAaFfIa7I47glLu',agency:'https://buy.polar.sh/polar_cl_qSG1EUrSfjaWRGJtqamRMghBBspaHgbCXPjY52nwp4w'}};  /* all three Polar slots are live (checked 18 Dec 2026): Solo $7/mo, Lifetime $12 once, Agency $19/mo */
 
-/* The payment wording follows the state of those nine slots. While all of them are
-   empty the page says, in the open, that checkout is not connected; as soon as one
-   URL is pasted the merchant-of-record line is the one that shows. No second edit. */
+/* Polar is the merchant of record and every plan has a live checkout link, so the
+   page states that in the open. checkoutLive() stays as the guard for the wording. */
 function checkoutLive(){
   for(var p in CHECKOUT){
     if(!Object.prototype.hasOwnProperty.call(CHECKOUT,p)) continue;
@@ -795,9 +793,8 @@ function checkoutLive(){
   return false;
 }
 function renderCheckout(){
-  var live=checkoutLive(),L=$('#assureLive'),S=$('#assureSetup');
+  var live=checkoutLive(),L=$('#assureLive');
   if(L) L.style.display=live?'':'none';
-  if(S) S.style.display=live?'none':'';
 }
 renderCheckout();
 
@@ -850,14 +847,11 @@ function priceList(){
     '<li><b>Lifetime — $12 once.</b> The same, paid once.</li>'+
     '<li><b>Agency — $19 a month.</b> Everything in Solo, five policies, three stage templates, register grouped by client.</li>'+
     '<li><b>Free — $0.</b> One project, one policy, a small footer on the receipt, watermarked PDF.</li>'+
-    '<li>7 days to ask for the money back, no reason needed. '+(checkoutLive()
-      ?'Polar is the merchant of record.'
-      :'No checkout is connected in this build yet, so nothing here charges anything.')+'</li></ul>';
+    '<li>7 days to ask for the money back, no reason needed. Polar is the merchant of record.</li></ul>';
 }
-/* Only the providers that have a checkout link for this plan get a button:
-   a Gumroad button with nothing behind it was a dead end at the pay step. */
+/* Every plan has a live Polar link, so the buy dialog offers that one button. */
 function liveButtons(kind){
-  return ['polar','gumroad','payhip'].filter(function(p){return (CHECKOUT[p]||{})[kind];})
+  return ['polar'].filter(function(p){return (CHECKOUT[p]||{})[kind];})
     .map(function(p){return {label:p.charAt(0).toUpperCase()+p.slice(1),cls:p==='polar'?'violet':'primary',
       fn:function(){go(p,kind);}};});
 }
@@ -875,8 +869,8 @@ document.addEventListener('click',function(ev){
 function go(provider,kind){
   var url=(CHECKOUT[provider]||{})[kind];
   if(url){window.open(url,'_blank','noopener');return;}
-  openDialog('Checkout is not open yet',
-    '<p>The '+AR.esc(provider)+' checkout is not connected yet. Nothing is charged here.</p>'+
+  openDialog('Write to us for a payment link',
+    '<p>The card checkout could not be opened in this browser. Nothing is charged here.</p>'+
     '<p>Write to <b>bridgeco31@gmail.com</b> with the plan you want. You will get a payment link and a licence key.</p>',
     [{label:'Close',cls:'ghost',fn:closeDialog},
      {label:'Write to reserve',cls:'violet',fn:function(){location.href='mailto:bridgeco31@gmail.com?subject='+encodeURIComponent('AI Receipt — '+kind)+'&body='+encodeURIComponent('Plan: '+kind+'\nName: ');}}]);
