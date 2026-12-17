@@ -1442,11 +1442,16 @@ function checkoutBody(){
     '<li><b>Lifetime — $12 once</b>: the same, paid once.</li>'+
     '<li><b>Agency — $19 a month</b>: five policies, three stage templates, register grouped by client.</li>'+
     '<li>7 days to ask for the money back, no reason needed. '+(checkoutLive()
-      ?'Polar is the merchant of record; Gumroad and Payhip also sell it.'
+      ?'Polar is the merchant of record: cards, tax receipts and refunds, and a licence key arrives with the receipt.'
       :'No payment is connected in this build yet, so nothing here charges anything.')+'</li></ul>';
 }
 function reserveByEmail(){
   location.href='mailto:bridgeco31@gmail.com?subject='+encodeURIComponent('AI Receipt — reservation')+'&body='+encodeURIComponent('Plan: \nName: \n');
+}
+function buyButtons(kind){
+  return ['polar','gumroad','payhip'].filter(function(p){return (CHECKOUT[p]||{})[kind];})
+    .map(function(p){return {label:p.charAt(0).toUpperCase()+p.slice(1),cls:p==='polar'?'violet':'primary',
+      fn:function(){goCheckout(p,kind);}};});
 }
 function buyDialog(kind){
   var titles={solo:'Solo — $7 a month',life:'Lifetime — $12 once',agency:'Agency — $19 a month'};
@@ -1456,10 +1461,7 @@ function buyDialog(kind){
     agency:'<p><b>For a studio with several clients.</b> Five policies, three stage templates and the register sorted by client. Everything in Solo.</p>'
   };
   openDialog(titles[kind],bodies[kind]+checkoutBody(),
-    [{label:'Close',cls:'ghost',fn:closeDialog},
-     {label:'Polar',cls:'violet',fn:function(){goCheckout('polar',kind);}},
-     {label:'Gumroad',cls:'primary',fn:function(){goCheckout('gumroad',kind);}},
-     {label:'Payhip',cls:'primary',fn:function(){goCheckout('payhip',kind);}}]);
+    [{label:'Close',cls:'ghost',fn:closeDialog}].concat(buyButtons(kind)));
 }
 function goCheckout(provider,kind){
   var url=(CHECKOUT[provider]||{})[kind];

@@ -492,7 +492,7 @@ dialog::backdrop{background:rgba(17,23,15,.44)}
       <details><summary>Do I need an account?</summary><div class="a"><p>No. The free plan needs nothing at all. A licence key from a receipt turns a paid plan on in the browser it is entered in. The key carries a checksum, so a typo or an invented string is refused; the seller's record of the purchase is the real one, and a build connected to the licence server checks it there.</p></div></details>
       <details><summary>Is the free plan a trial?</summary><div class="a"><p>No. It is a permanent, smaller plan: one project, one policy, every field, all four levels of wording, a receipt link with a small footer and a watermarked PDF. You move to Solo when you have a second project or want a clean PDF.</p></div></details>
       <details><summary>Does it work offline?</summary><div class="a"><p>Yes. After the first load there is nothing to fetch: useful on a plane, on a client's locked-down laptop, or in a studio with bad wifi. Export a JSON copy before you clear site data.</p></div></details>
-      <details><summary>What if I want my money back?</summary><div class="a"><p>Once a plan is bought, reply to the receipt within 7 days and say so; no reason needed. Polar, Gumroad and Payhip each handle the refund on their side, and card refunds usually appear in 5 to 10 business days. Cancelling Solo is done from the receipt link and keeps working until the end of the paid month.</p></div></details>
+      <details><summary>What if I want my money back?</summary><div class="a"><p>Once a plan is bought, reply to the receipt within 7 days and say so; no reason needed. Polar handles the refund on its side, and card refunds usually appear in 5 to 10 business days. Cancelling Solo is done from the receipt link and keeps working until the end of the paid month.</p></div></details>
     </div>
   </div>
 </section>
@@ -621,6 +621,13 @@ function priceList(){
       ?'Polar is the merchant of record.'
       :'No checkout is connected in this build yet, so nothing here charges anything.')+'</li></ul>';
 }
+/* Only the providers that have a checkout link for this plan get a button:
+   a Gumroad button with nothing behind it was a dead end at the pay step. */
+function liveButtons(kind){
+  return ['polar','gumroad','payhip'].filter(function(p){return (CHECKOUT[p]||{})[kind];})
+    .map(function(p){return {label:p.charAt(0).toUpperCase()+p.slice(1),cls:p==='polar'?'violet':'primary',
+      fn:function(){go(p,kind);}};});
+}
 document.addEventListener('click',function(ev){
   var b=ev.target.closest('[data-buy]'); if(!b) return;
   var kind=b.dataset.buy;
@@ -630,10 +637,7 @@ document.addEventListener('click',function(ev){
     agency:['Agency — $19 a month','<p><b>For a studio with several clients.</b> Five policies, three stage templates and a register grouped by client. Everything in Solo.</p>']
   }[kind];
   openDialog(dlg[0],dlg[1]+priceList(),
-    [{label:'Close',cls:'ghost',fn:closeDialog},
-     {label:'Polar',cls:'violet',fn:function(){go('polar',kind);}},
-     {label:'Gumroad',cls:'primary',fn:function(){go('gumroad',kind);}},
-     {label:'Payhip',cls:'primary',fn:function(){go('payhip',kind);}}]);
+    [{label:'Close',cls:'ghost',fn:closeDialog}].concat(liveButtons(kind)));
 });
 function go(provider,kind){
   var url=(CHECKOUT[provider]||{})[kind];
