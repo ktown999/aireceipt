@@ -548,9 +548,6 @@ footer.f .in{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
 var $=function(s,r){return (r||document).querySelector(s);};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
 var STORE='ar_state_v1';
-/* ?demo_key=solo|life|agency — a testing switch, never saved and always labelled as a demo.
-   It exists so the paid screens can be looked at without a purchase; it is not a licence. */
-var DEMO=null;
 var PLANS={
   free:{projects:1,policies:1,archive:0,csv:false,templates:false,branding:true,label:'Free'},
   solo:{projects:999,policies:1,archive:10,csv:true,templates:false,branding:false,label:'Solo'},
@@ -645,7 +642,6 @@ function touch(){var p=sel(); if(p) p.updated=new Date().toISOString();}
 
 /* ---------------- entitlement ---------------- */
 function ent(){
-  if(DEMO) return {plan:DEMO,demo:true};
   var l=state.license;
   if(!l) return {plan:'free'};
   if(l.kind==='life') return {plan:'life'};
@@ -661,9 +657,9 @@ function lim(){return PLANS[ent().plan]||PLANS.free;}
 function setView(v){state.ui.view=v;render();window.scrollTo(0,0);}
 function render(){
   var e=ent(),L=PLANS[e.plan];
-  $('#planChip').textContent=L.label+(DEMO?' · demo':'')+(e.expired?' (expired)':'');
+  $('#planChip').textContent=L.label+(e.expired?' (expired)':'');
   $('#planChip').className='chip plan'+(e.plan==='free'?' free':'');
-  $('#planChip2').textContent=L.label+(DEMO?' · demo':'')+(e.expired?' (expired)':'');
+  $('#planChip2').textContent=L.label+(e.expired?' (expired)':'');
   $('#planChip2').className='chip plan'+(e.plan==='free'?' free':'');
   $('#countChip').textContent=state.projects.length+(L.projects===1?' of 1 project':' projects');
   $('#nProjects').textContent=state.projects.length;
@@ -957,9 +953,7 @@ function renderPlan(){
     ?(e.expired?'Your licence has expired; this browser is back on the free plan.':'Free: one project, one policy, watermarked PDF.')
     :L.label+': unlimited projects, '+L.policies+' polic'+(L.policies===1?'y':'ies')+', no footer on the receipt, clean PDF.';
   var lic=state.license;
-  $('#licState').textContent=DEMO
-    ?('Demo licence ('+PLANS[DEMO].label+') — a testing switch in the address bar. It is not a purchase and it is not saved; close the tab and it is gone.')
-    :lic?('Licence '+lic.key+' · '+(lic.kind==='life'?'lifetime':'expires '+AR.fmtDate(lic.expiresAt))+' · '+(lic.verified==='server'?'checked with the seller':'checked in this browser'))
+  $('#licState').textContent=lic?('Licence '+lic.key+' · '+(lic.kind==='life'?'lifetime':'expires '+AR.fmtDate(lic.expiresAt))+' · '+(lic.verified==='server'?'checked with the seller':'checked in this browser'))
     :'No licence in this browser.';
   $('#licHint').textContent=LICENSE_VERIFY_URL
     ?'A key is checked with the seller on this page (POST /api/license). Nothing else is sent, and a key the seller does not know is refused.'
@@ -1485,8 +1479,6 @@ function boot(){
   var q=location.search;
   if(/[?&]reset=1/.test(q)){try{localStorage.removeItem(STORE);}catch(e){} state=blankState();}
   else load();
-  var dm=q.match(/[?&]demo_key=(solo|life|agency)/);
-  if(dm) DEMO=dm[1];
   if(/[?&]sample=1/.test(q)){ addSample(false); }
   if(!state.projects.length&&state.policies.length) {}
   var m=q.match(/[?&]view=([a-z]+)/);
